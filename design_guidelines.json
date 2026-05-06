@@ -1,0 +1,165 @@
+{
+  "project": "MUDOO Landing Page",
+  "theme": "dark",
+  "archetype": "Archetype 5: Jewel & Luxury (Cinematic / Premium Tech)",
+  "global_rules": [
+    "Strictly dark UI with neon accents. No pure white backgrounds.",
+    "Use glassmorphism (backdrop-blur-xl, bg-white/5, 1px subtle borders) for cards/nav.",
+    "Hover states must lift the element (-translate-y-1) and increase border glow.",
+    "Use data-testid for all interactive elements.",
+    "Do not use placeholder text for missing images; use provided media URLs.",
+    "Implement smooth scrolling using Lenis.",
+    "Use Framer Motion for scroll reveals, floating elements, and micro-interactions.",
+    "Multi-language support should be visually implemented via a dropdown in the nav (FR primary)."
+  ],
+  "colors": {
+    "background": {
+      "void": "#030305",
+      "surface": "#0A0A0E",
+      "glass": "rgba(255, 255, 255, 0.02)",
+      "glass_hover": "rgba(255, 255, 255, 0.05)"
+    },
+    "text": {
+      "primary": "#F8FAFC",
+      "secondary": "#94A3B8",
+      "muted": "#475569"
+    },
+    "brand": {
+      "teal": "#5EEAD4",
+      "blue": "#60A5FA",
+      "purple": "#A78BFA",
+      "pink": "#F472B6",
+      "gradient": "linear-gradient(135deg, #5EEAD4 0%, #60A5FA 33%, #A78BFA 66%, #F472B6 100%)",
+      "gradient_text": "bg-gradient-to-r from-teal-400 via-blue-400 to-purple-500 bg-clip-text text-transparent"
+    },
+    "border": {
+      "subtle": "rgba(255, 255, 255, 0.08)",
+      "highlight": "rgba(167, 139, 250, 0.4)"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Clash Display, Outfit, sans-serif",
+      "body": "Inter, SF Pro Display, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scales": {
+      "h1": "text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tighter",
+      "h2": "text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight",
+      "h3": "text-xl md:text-2xl font-medium tracking-tight",
+      "body": "text-base md:text-lg text-slate-400 leading-relaxed",
+      "overline": "text-xs md:text-sm font-bold uppercase tracking-[0.2em] text-teal-400"
+    }
+  },
+  "spacing_and_layout": {
+    "section_padding": "py-24 md:py-32",
+    "container": "max-w-7xl mx-auto px-6 md:px-12",
+    "bento_gap": "gap-6 md:gap-8"
+  },
+  "components": [
+    "lucide-react: For all iconography (Play, Shuffle, Equalizer, Globe, Download).",
+    "framer-motion: Essential for floating UI, 3D tilt effects, parallax scrolling, and list staggers.",
+    "react-fast-marquee: For the genre tags marquee and testimonial ribbon.",
+    "lenis: For momentum scrolling.",
+    "Shadcn UI: DropdownMenu (Languages), Button (CTAs), Carousel (Testimonials), Input/Form (Newsletter)"
+  ],
+  "image_urls": {
+    "logo": {
+      "url": "https://customer-assets.emergentagent.com/job_7a13c917-e4f1-451b-aedf-539ab9989b20/artifacts/8b1o08ol_logo.png",
+      "description": "MUDOO Brand Logo",
+      "category": "branding"
+    },
+    "screen_now_playing": {
+      "url": "https://customer-assets.emergentagent.com/job_7a13c917-e4f1-451b-aedf-539ab9989b20/artifacts/mozim861_Screenshot_20260417-204603.jpg",
+      "description": "Now Playing UI with Chill Vibes",
+      "category": "hero_mockup"
+    },
+    "screen_style_library": {
+      "url": "https://customer-assets.emergentagent.com/job_7a13c917-e4f1-451b-aedf-539ab9989b20/artifacts/rg5oryh6_IMG-20260415-WA0071.jpg",
+      "description": "Library by Style (Compas, Zouk, etc)",
+      "category": "ai_intelligence_section"
+    },
+    "screen_genre_library": {
+      "url": "https://customer-assets.emergentagent.com/job_7a13c917-e4f1-451b-aedf-539ab9989b20/artifacts/5bib4wa0_Screenshot_20260417-205430.jpg",
+      "description": "Library by Genre",
+      "category": "features_bento_grid"
+    },
+    "screen_home_stats": {
+      "url": "https://customer-assets.emergentagent.com/job_7a13c917-e4f1-451b-aedf-539ab9989b20/artifacts/wzm8sr3m_Screenshot_20260506-111224.jpg",
+      "description": "Home screen stats and mood chips",
+      "category": "user_experience_section"
+    },
+    "ambient_listener_1": {
+      "url": "https://images.unsplash.com/photo-1622568333049-4a21936f7175?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwzfHxwZXJzb24lMjBsaXN0ZW5pbmclMjB0byUyMG11c2ljJTIwaGVhZHBob25lcyUyMG5lb24lMjBsaWdodGluZ3xlbnwwfHx8fDE3NzgwODExMTR8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Listener with neon lighting",
+      "category": "social_proof_background"
+    },
+    "ambient_listener_2": {
+      "url": "https://images.unsplash.com/photo-1692782373922-a5e7d7582ab7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwxfHxwZXJzb24lMjBsaXN0ZW5pbmclMjB0byUyMG11c2ljJTIwaGVhZHBob25lcyUyMG5lb24lMjBsaWdodGluZ3xlbnwwfHx8fDE3NzgwODExMTR8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Listener with neon lighting 2",
+      "category": "audio_experience_background"
+    }
+  },
+  "sections_specs": [
+    {
+      "name": "Navigation",
+      "layout": "Fixed top, z-50, full width, flex between.",
+      "visuals": "Crystal glassmorphism (backdrop-blur-xl bg-black/40 border-b border-white/5).",
+      "content": "Logo left. Center links (hidden mobile). Right: Language Switcher Dropdown (FR, EN, HT, ES) + 'Download APK' CTA with glowing border."
+    },
+    {
+      "name": "Hero Section",
+      "layout": "Min-h-[90vh] grid grid-cols-1 lg:grid-cols-2 items-center gap-12 relative overflow-hidden.",
+      "visuals": "Background features large, blurred animated radial gradients using brand colors (Teal, Purple, Pink) at 15% opacity. Left side: Text stack. Right side: 3D tilted phone mockup of 'screen_now_playing', surrounded by floating glass chips ('Energie', 'Chill', 'Compas') using Framer Motion.",
+      "content": "Overline: 'The Intelligent Brain of Your Music'. H1: 'Your Music. Reimagined by Intelligence.' CTA 1: Download Now (Brand Gradient). CTA 2: Watch Demo (Outline/Glass)."
+    },
+    {
+      "name": "Core Value Prop",
+      "layout": "Grid grid-cols-1 md:grid-cols-3 gap-8.",
+      "visuals": "Cards using 'Neumorphism/Tactile' variant combined with glass. 1px top border gradient.",
+      "content": "3 Pillars: Smart Playback, Intelligent Organization, Offline First. High contrast Lucide icons (cyan/purple glow)."
+    },
+    {
+      "name": "Features Grid",
+      "layout": "Bento Grid Protocol. 12-column grid.",
+      "visuals": "Mode A: Tetris Grid. Dark glass panels.",
+      "content": "Span 8: 'Library Organizer' featuring 'screen_genre_library' peaking out bottom. Span 4: 'Offline Sync'. Span 4: 'Audiophile EQ' with CSS animated frequency bars. Span 8: 'Cultural Tags' featuring a Marquee of tags (Afro, Latin, Zouk)."
+    },
+    {
+      "name": "AI Intelligence",
+      "layout": "Sticky Scroll / Side-by-side. Left column sticky text, right column scrolling visuals.",
+      "visuals": "Showcase 'screen_style_library'. Dynamic floating tags overlaying the image to illustrate AI detecting patterns.",
+      "content": "Focus on AI differentiator: detects language, genre classification, listening analytics. 'Not just a player. A curator.'"
+    },
+    {
+      "name": "Audio Experience",
+      "layout": "Full width, cinematic dark break, massive vertical padding (py-32).",
+      "visuals": "Background uses 'ambient_listener_2' heavily darkened with black overlay (bg-black/70). Massive interactive or CSS animated waveform across the screen.",
+      "content": "Equalizer UI focus, Bass boost visuals, Text: 'Feel every frequency.'"
+    },
+    {
+      "name": "User Experience",
+      "layout": "Carousel or horizontal scroll section.",
+      "visuals": "Display 'screen_home_stats' with elegant reflections and soft shadow-[0_20px_50px_rgba(0,0,0,0.5)].",
+      "content": "Real app screens and fluid transitions."
+    },
+    {
+      "name": "Social Proof",
+      "layout": "The 'Editorial Ribbon' Option B: Kinetic Texture.",
+      "visuals": "Massive outlined text running in background. Foreground: Cards with user reviews.",
+      "content": "Testimonials from audiophiles and offline-heavy users. Ratings UI (5 neon stars)."
+    },
+    {
+      "name": "Download Section",
+      "layout": "Centered, high impact, glowing radial background.",
+      "visuals": "Intense neon glow behind the CTA buttons.",
+      "content": "H2: 'Ready to upgrade your ears?'. Google Play badge (placeholder styling) + Direct APK download button. 'Coming Soon' tooltip."
+    },
+    {
+      "name": "Footer",
+      "layout": "py-24. 4 column grid for links, 1 column for Newsletter.",
+      "visuals": "Solid void background (#030305). 1px top border.",
+      "content": "About, Features, Privacy, Terms, Social. Contact mailto link. Newsletter input field + submit button."
+    }
+  ]
+}
