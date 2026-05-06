@@ -23,6 +23,13 @@ db = client[os.environ['DB_NAME']]
 app = FastAPI(title="Mudoo Landing API")
 api_router = APIRouter(prefix="/api")
 
+# Logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
 
 # ===== Models =====
 class NewsletterSubscribe(BaseModel):
@@ -119,11 +126,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+
+@app.on_event("startup")
+async def ensure_indexes():
+    try:
+        await db.newsletter.create_index("email", unique=True)
+    except Exception as e:
+        logger.warning(f"Could not create newsletter email index: {e}")
 
 
 @app.on_event("shutdown")
