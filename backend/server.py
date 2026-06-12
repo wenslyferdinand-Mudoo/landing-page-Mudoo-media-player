@@ -3,12 +3,15 @@ from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+import asyncio
 import logging
+import time
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
+import requests
 
 
 ROOT_DIR = Path(__file__).parent
@@ -113,6 +116,44 @@ async def contact_create(payload: ContactCreate):
 async def list_contacts():
     items = await db.contact_messages.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
     return items
+
+
+# ===== Release proxy (Firebase Hosting JSON) =====
+MUDOO_VERSION_URL = os.environ.get(
+    "MUDOO_VERSION_URL",
+    "https://mudoo-7535e.web.app/mudoo-version.json",
+)
+_RELEASE_CACHE = {"data": None, "fetched_at": 0.0, "ttl": 30.0}
+
+
+def _fetch_release_sync(url: str) -> dict:
+    resp = requests.get(url, timeout=8, headers={"Accept": "application/json"})
+    resp.raise_for_status()
+    return resp.json()
+
+
+@api_router.get("/release")
+async def get_release():
+    """Proxy the Firebase-hosted version JSON to avoid browser CORS issues.
+
+    Caches the response for 30s to limit upstream calls.
+    """
+    now = time.time()
+    if _RELEASE_CACHE["data"] and (now - _RELEASE_CACHE["fetched_at"]) < _RELEASE_CACHE["ttl"]:
+        return _RELEASE_CACHE["data"]
+    try:
+        data = await asyncio.to_thread(_fetch_release_sync, MUDOO_VERSION_URL)
+        if not isinstance(data, dict) or "version" not in data:
+            raise HTTPException(status_code=502, detail="Invalid release JSON shape")
+        _RELEASE_CACHE["data"] = data
+        _RELEASE_CACHE["fetched_at"] = now
+        return data
+    except requests.RequestException as exc:
+        logger.warning(f"Release fetch failed: {exc}")
+        if _RELEASE_CACHE["data"]:
+            # Return stale cache on upstream failure
+            return _RELEASE_CACHE["data"]
+        raise HTTPException(status_code=502, detail=f"Upstream fetch failed: {exc}")
 
 
 # Include the router
