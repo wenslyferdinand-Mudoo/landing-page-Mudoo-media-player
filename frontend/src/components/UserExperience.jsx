@@ -20,10 +20,6 @@ const SCREENS = [
     src: "https://customer-assets.emergentagent.com/job_smart-audio-player-3/artifacts/7ldtsc4v_Screenshot_20260428-230958.jpg",
     label: "Library · Genre",
   },
-  {
-    src: "https://customer-assets.emergentagent.com/job_smart-audio-player-3/artifacts/c9boz3gr_WhatsApp%20Image%202026-05-06%20at%201.44.10%20PM.jpeg",
-    label: "Profile · Stats",
-  },
 ];
 
 const UserExperience = () => {
