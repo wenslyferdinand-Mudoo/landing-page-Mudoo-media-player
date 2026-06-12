@@ -7,6 +7,7 @@ import AIIntelligence from "../components/AIIntelligence";
 import AudioExperience from "../components/AudioExperience";
 import UserExperience from "../components/UserExperience";
 import SocialProof from "../components/SocialProof";
+import LatestRelease from "../components/LatestRelease";
 import DownloadSection from "../components/Download";
 import Footer from "../components/Footer";
 
@@ -21,6 +22,7 @@ const Landing = () => {
       <AudioExperience />
       <UserExperience />
       <SocialProof />
+      <LatestRelease />
       <DownloadSection />
       <Footer />
     </main>
