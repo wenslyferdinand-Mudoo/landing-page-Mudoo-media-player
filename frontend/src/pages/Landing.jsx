@@ -1,6 +1,7 @@
 import React from "react";
 import Navigation from "../components/Navigation";
 import Hero from "../components/Hero";
+import HowItWorks from "../components/HowItWorks";
 import CoreValue from "../components/CoreValue";
 import Features from "../components/Features";
 import AIIntelligence from "../components/AIIntelligence";
@@ -17,6 +18,7 @@ const Landing = () => {
     <main className="relative min-h-screen text-white overflow-x-clip" data-testid="landing-page">
       <Navigation />
       <Hero />
+      <HowItWorks />
       <CoreValue />
       <Features />
       <AIIntelligence />
