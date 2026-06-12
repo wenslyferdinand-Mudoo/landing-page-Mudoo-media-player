@@ -8,6 +8,11 @@ import {
   Sparkles,
   Tag,
   Clock,
+  Github,
+  Cloud,
+  HardDrive,
+  Globe,
+  Link2,
 } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 import { toast } from "sonner";
@@ -15,7 +20,111 @@ import { toast } from "sonner";
 const VERSION_URL =
   process.env.REACT_APP_VERSION_JSON_URL || "/mudoo-version.json";
 
+// Optional backend proxy used only as a graceful fallback if the direct
+// Firebase request fails (e.g. CORS not yet configured upstream).
+const FALLBACK_URL = `${process.env.REACT_APP_BACKEND_URL || ""}/api/release`;
+
 const POLL_INTERVAL_MS = 60_000; // refresh every 60s
+
+// Known mirror providers — visual metadata
+const MIRROR_META = {
+  github:     { label: "GitHub",       icon: Github,    color: "#F8FAFC" },
+  gitlab:     { label: "GitLab",       icon: Globe,     color: "#FC6D26" },
+  cloudflare: { label: "Cloudflare",   icon: Cloud,     color: "#F38020" },
+  drive:      { label: "Google Drive", icon: HardDrive, color: "#34A853" },
+  gdrive:     { label: "Google Drive", icon: HardDrive, color: "#34A853" },
+  dropbox:    { label: "Dropbox",      icon: HardDrive, color: "#0061FF" },
+  mega:       { label: "MEGA",         icon: HardDrive, color: "#D9272E" },
+  mediafire:  { label: "MediaFire",    icon: HardDrive, color: "#3B82F6" },
+  s3:         { label: "AWS S3",       icon: Cloud,     color: "#FF9900" },
+  firebase:   { label: "Firebase",     icon: Cloud,     color: "#FFCA28" },
+  direct:     { label: "Direct",       icon: Download,  color: "#A78BFA" },
+};
+
+// Infer provider key from a URL (best-effort)
+const inferProviderFromUrl = (url) => {
+  if (!url || typeof url !== "string") return "direct";
+  const u = url.toLowerCase();
+  if (u.includes("github.com") || u.includes("githubusercontent")) return "github";
+  if (u.includes("gitlab.com")) return "gitlab";
+  if (u.includes("cloudflare") || u.includes("r2.dev") || u.includes("pages.dev")) return "cloudflare";
+  if (u.includes("drive.google.com") || u.includes("googleapis")) return "drive";
+  if (u.includes("dropbox.com")) return "dropbox";
+  if (u.includes("mega.nz")) return "mega";
+  if (u.includes("mediafire")) return "mediafire";
+  if (u.includes("s3.") || u.includes("amazonaws")) return "s3";
+  if (u.includes("firebaseapp") || u.includes("web.app") || u.includes("firebasestorage")) return "firebase";
+  return "direct";
+};
+
+// Normalize the various `download_urls` shapes coming from the JSON into a
+// stable array of { key, label, url, icon, color }.
+//
+// Accepted formats:
+//   1. download_urls: [{ label, url }, ...]
+//   2. download_urls: { github: "url", cloudflare: "url", drive: "url" }
+//   3. download_urls: ["https://...", "https://..."]
+//   4. download_urls: ["github", "cloudflare"]  ← labels only (informational, falls back to download_url)
+//
+// `primaryUrl` (the legacy `download_url`) is always prepended so the main CTA
+// stays at index 0 even if download_urls is empty.
+const parseMirrors = (raw, primaryUrl) => {
+  const mirrors = [];
+  const seen = new Set();
+
+  const push = (key, label, url) => {
+    if (!url || typeof url !== "string" || seen.has(url)) return;
+    seen.add(url);
+    const meta = MIRROR_META[key] || MIRROR_META[inferProviderFromUrl(url)];
+    mirrors.push({
+      key,
+      label: label || meta.label,
+      url,
+      icon: meta.icon,
+      color: meta.color,
+    });
+  };
+
+  // Primary (legacy single URL) goes first
+  if (primaryUrl) {
+    const k = inferProviderFromUrl(primaryUrl);
+    push(k, MIRROR_META[k]?.label, primaryUrl);
+  }
+
+  if (Array.isArray(raw)) {
+    raw.forEach((entry) => {
+      if (!entry) return;
+      if (typeof entry === "string") {
+        // Could be a URL or a label-only string
+        if (/^https?:\/\//i.test(entry)) {
+          const k = inferProviderFromUrl(entry);
+          push(k, MIRROR_META[k]?.label, entry);
+        } else {
+          // Label only — fall back to primary URL with that label
+          const k = entry.toLowerCase();
+          if (primaryUrl) push(k, MIRROR_META[k]?.label || entry, primaryUrl);
+        }
+      } else if (typeof entry === "object") {
+        const url = entry.url || entry.href || entry.link;
+        const key = (entry.key || entry.id || entry.label || inferProviderFromUrl(url) || "direct")
+          .toString()
+          .toLowerCase();
+        push(key, entry.label || MIRROR_META[key]?.label, url);
+      }
+    });
+  } else if (raw && typeof raw === "object") {
+    Object.entries(raw).forEach(([key, val]) => {
+      const k = key.toLowerCase();
+      if (typeof val === "string") {
+        push(k, MIRROR_META[k]?.label, val);
+      } else if (val && typeof val === "object") {
+        push(k, val.label || MIRROR_META[k]?.label, val.url || val.href);
+      }
+    });
+  }
+
+  return mirrors;
+};
 
 const formatRelative = (date, locale) => {
   if (!date) return null;
@@ -50,26 +159,38 @@ const LatestRelease = () => {
   const [error, setError] = useState(null);
 
   const fetchVersion = useCallback(async () => {
-    try {
-      const res = await fetch(`${VERSION_URL}?ts=${Date.now()}`, {
-        cache: "no-store",
-        headers: { Accept: "application/json" },
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      // Basic shape validation
-      if (!json || typeof json.version !== "string") {
-        throw new Error("Invalid JSON shape");
+    // Try the direct Firebase URL first (production architecture: Firebase is
+    // the single source of truth). If it fails — most commonly because of a
+    // missing CORS header on upstream — silently fall back to the backend
+    // proxy so the UI never blocks.
+    const sources = [VERSION_URL];
+    if (FALLBACK_URL && FALLBACK_URL !== VERSION_URL) sources.push(FALLBACK_URL);
+
+    let lastErr = null;
+    for (const url of sources) {
+      try {
+        const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`, {
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json || typeof json.version !== "string") {
+          throw new Error("Invalid JSON shape");
+        }
+        setData(json);
+        setLastFetched(new Date());
+        setStatus("ok");
+        setError(null);
+        return;
+      } catch (e) {
+        lastErr = e;
+        // try next source
       }
-      setData(json);
-      setLastFetched(new Date());
-      setStatus("ok");
-      setError(null);
-    } catch (e) {
-      console.error("[LatestRelease] fetch failed:", e);
-      setError(e.message || "unknown");
-      setStatus((prev) => (prev === "ok" ? "ok" : "error"));
     }
+    console.error("[LatestRelease] all sources failed:", lastErr);
+    setError(lastErr?.message || "unknown");
+    setStatus((prev) => (prev === "ok" ? "ok" : "error"));
   }, []);
 
   useEffect(() => {
@@ -93,19 +214,25 @@ const LatestRelease = () => {
     fetchVersion();
   };
 
-  const handleDownload = () => {
-    if (!data?.download_url) {
-      toast.error(t("release.no_url"));
-      return;
-    }
-    // Open the APK in a new tab; user can also use it as direct href via the anchor
-    window.open(data.download_url, "_blank", "noopener,noreferrer");
-  };
-
   const relative = useMemo(
     () => formatRelative(lastFetched, locale),
     [lastFetched, locale]
   );
+
+  const mirrors = useMemo(
+    () => (data ? parseMirrors(data.download_urls, data.download_url) : []),
+    [data]
+  );
+  const primaryMirror = mirrors[0];
+  const secondaryMirrors = mirrors.slice(1);
+
+  const handleDownload = () => {
+    if (!primaryMirror) {
+      toast.error(t("release.no_url"));
+      return;
+    }
+    window.open(primaryMirror.url, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <section
@@ -269,31 +396,77 @@ const LatestRelease = () => {
                 )}
               </div>
 
-              {/* Right side: Download CTA */}
-              <div className="flex flex-col items-stretch lg:items-end gap-3 lg:min-w-[240px]">
-                <a
-                  href={data.download_url || "#"}
-                  onClick={(e) => {
-                    if (!data.download_url) {
-                      e.preventDefault();
-                      handleDownload();
-                    }
-                  }}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid="release-download-btn"
-                  className="group inline-flex items-center justify-center gap-2.5 rounded-2xl px-6 py-4 font-semibold text-black bg-white hover:bg-slate-100 transition-all shadow-[0_0_40px_-10px_rgba(255,255,255,0.6)] hover:shadow-[0_0_60px_-10px_rgba(167,139,250,0.9)]"
-                >
-                  <Download className="w-5 h-5 transition-transform group-hover:-translate-y-0.5" />
-                  <div className="text-left">
-                    <div className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-medium">
-                      v{data.version}
+              {/* Right side: Download CTA + mirror fallbacks */}
+              <div className="flex flex-col items-stretch lg:items-end gap-3 lg:min-w-[260px]">
+                {primaryMirror ? (
+                  <a
+                    href={primaryMirror.url}
+                    onClick={(e) => {
+                      if (!primaryMirror.url) {
+                        e.preventDefault();
+                        handleDownload();
+                      }
+                    }}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="release-download-btn"
+                    className="group inline-flex items-center justify-center gap-2.5 rounded-2xl px-6 py-4 font-semibold text-black bg-white hover:bg-slate-100 transition-all shadow-[0_0_40px_-10px_rgba(255,255,255,0.6)] hover:shadow-[0_0_60px_-10px_rgba(167,139,250,0.9)]"
+                  >
+                    <Download className="w-5 h-5 transition-transform group-hover:-translate-y-0.5" />
+                    <div className="text-left">
+                      <div className="text-[10px] uppercase tracking-[0.2em] text-black/60 font-medium">
+                        v{data.version} · {primaryMirror.label}
+                      </div>
+                      <div className="text-sm md:text-base font-display font-semibold leading-tight">
+                        {t("release.download")}
+                      </div>
                     </div>
-                    <div className="text-sm md:text-base font-display font-semibold leading-tight">
-                      {t("release.download")}
+                  </a>
+                ) : (
+                  <div
+                    data-testid="release-no-download"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 glass border border-white/10 text-slate-300 text-sm"
+                  >
+                    <AlertTriangle className="w-4 h-4 text-amber-300" />
+                    {t("release.no_url")}
+                  </div>
+                )}
+
+                {/* Fallback mirrors */}
+                {secondaryMirrors.length > 0 && (
+                  <div
+                    data-testid="release-mirrors"
+                    className="flex flex-col gap-2"
+                  >
+                    <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-slate-500 font-semibold">
+                      <Link2 className="w-3 h-3" />
+                      {t("release.mirrors")}
+                    </div>
+                    <div className="flex flex-wrap lg:justify-end gap-2">
+                      {secondaryMirrors.map((m, i) => {
+                        const Icon = m.icon || Download;
+                        return (
+                          <a
+                            key={`${m.key}-${i}`}
+                            href={m.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-testid={`mirror-${m.key}`}
+                            title={m.url}
+                            className="group inline-flex items-center gap-2 px-3 py-2 rounded-xl glass border border-white/10 hover:border-white/30 text-xs text-slate-200 transition-all"
+                          >
+                            <Icon
+                              className="w-3.5 h-3.5 transition-transform group-hover:-translate-y-0.5"
+                              style={{ color: m.color }}
+                            />
+                            <span className="font-medium">{m.label}</span>
+                          </a>
+                        );
+                      })}
                     </div>
                   </div>
-                </a>
+                )}
+
                 <button
                   onClick={() => {
                     fetchVersion();

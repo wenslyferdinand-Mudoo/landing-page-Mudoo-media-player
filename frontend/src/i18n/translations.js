@@ -140,6 +140,7 @@ export const translations = {
       retry: "Réessayer",
       stale_warning: "Affichage des dernières données connues — la vérification a échoué.",
       no_url: "URL de téléchargement indisponible",
+      mirrors: "Miroirs alternatifs",
     },
     newsletter: {
       heading: "Restez dans la boucle",
@@ -311,6 +312,7 @@ export const translations = {
       retry: "Retry",
       stale_warning: "Showing last known data — refresh failed.",
       no_url: "Download URL unavailable",
+      mirrors: "Alternative mirrors",
     },
     newsletter: {
       heading: "Stay in the loop",
@@ -482,6 +484,7 @@ export const translations = {
       retry: "Eseye ankò",
       stale_warning: "Montre dènye done konnen — refresh la echwe.",
       no_url: "URL telechajman pa disponib",
+      mirrors: "Lòt mirar",
     },
     newsletter: {
       heading: "Rete enfòme",
@@ -653,6 +656,7 @@ export const translations = {
       retry: "Reintentar",
       stale_warning: "Mostrando los últimos datos conocidos — la verificación falló.",
       no_url: "URL de descarga no disponible",
+      mirrors: "Espejos alternativos",
     },
     newsletter: {
       heading: "Mantente informado",
