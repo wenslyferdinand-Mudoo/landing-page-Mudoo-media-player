@@ -17,8 +17,12 @@ const SCREENS = [
     label: "Library · Style",
   },
   {
-    src: "https://customer-assets.emergentagent.com/job_7a13c917-e4f1-451b-aedf-539ab9989b20/artifacts/rg5oryh6_IMG-20260415-WA0071.jpg",
+    src: "https://customer-assets.emergentagent.com/job_smart-audio-player-3/artifacts/7ldtsc4v_Screenshot_20260428-230958.jpg",
     label: "Library · Genre",
+  },
+  {
+    src: "https://customer-assets.emergentagent.com/job_smart-audio-player-3/artifacts/c9boz3gr_WhatsApp%20Image%202026-05-06%20at%201.44.10%20PM.jpeg",
+    label: "Profile · Stats",
   },
 ];
 

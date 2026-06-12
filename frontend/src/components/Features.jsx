@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 
-const SCREEN_GENRE = "https://customer-assets.emergentagent.com/job_7a13c917-e4f1-451b-aedf-539ab9989b20/artifacts/rg5oryh6_IMG-20260415-WA0071.jpg";
+const SCREEN_GENRE = "https://customer-assets.emergentagent.com/job_smart-audio-player-3/artifacts/7ldtsc4v_Screenshot_20260428-230958.jpg";
 
 const FeatureCard = ({ icon: Icon, title, desc, accent, delay = 0, span = "", testId }) => (
   <motion.div
