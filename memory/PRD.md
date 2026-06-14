@@ -57,9 +57,20 @@ Build a premium, high-conversion, global-grade landing page for **Mudoo** — an
 - ✅ Default locale forced to FR (primary language) for first-time visitors
 - ✅ Mobile language switcher auto-closes drawer on selection
 
+## What's Been Implemented (Feb 14, 2026)
+- ✅ **Meet the Founder rebuild (ultra-premium)**: single ambient blob (perf), 6 desktop-only particles (`hidden md:block`), GPU-light animations
+- ✅ **"What I'm building" credibility block**: 3 project cards (Mudoo, B.Blio Tech, Impact Digital 9) with iconified glow chips
+- ✅ Founder CTA → **WhatsApp Beta Testers** group (`https://chat.whatsapp.com/IdYkjCxklq3LoFOREbsl5W`)
+- ✅ Founder social row: Instagram `@mudooapp` + WhatsApp Beta pill buttons
+- ✅ **Routes dédiées** `/about`, `/privacy`, `/terms` (LegalShell + AboutPage + PrivacyPage + TermsPage), back-to-home link, full 4-language translations
+- ✅ Footer: real Instagram + WhatsApp + Email social icons; legal links navigate via react-router to /about /privacy /terms (Link with data-testid)
+- ✅ **Backend admin auth**: ADMIN_API_KEY in `/app/backend/.env`, `X-Admin-Key` header guard via `Depends(require_admin)` on `/api/newsletter/subscribers` + `/api/contact/messages`
+- ✅ Backend pytest suite `/app/backend/tests/test_mudoo_api.py` (9/9 passing)
+
 ## Verified Tests
 - iteration_1 — Backend: 10/10 pytest passing (100%), Frontend: 95%
 - iteration_2 (Feb 2026) — Frontend 100% functional: About/FAQ/LatestRelease/i18n FR-EN-HT-ES/mobile 390x844 all PASS
+- iteration_3 (Feb 14 2026) — Backend 100% (9/9 incl. admin auth), Frontend ~92% then 100% after Footer.linkCols fix (legal links now navigate)
 
 ## Backlog
 ### P1 (next sprint)

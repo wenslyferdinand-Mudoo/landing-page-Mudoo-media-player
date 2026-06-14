@@ -86,16 +86,16 @@ const Footer = () => {
     {
       title: t("footer.company"),
       links: [
-        { label: t("footer.about"), href: "#" },
+        { label: t("footer.about"), to: "/about" },
         { label: t("footer.contact"), href: "#contact" },
-        { label: t("footer.faq"), href: "#" },
+        { label: t("footer.faq"), href: "#faq" },
       ],
     },
     {
       title: t("footer.legal"),
       links: [
-        { label: t("footer.privacy"), href: "#" },
-        { label: t("footer.terms"), href: "#" },
+        { label: t("footer.privacy"), to: "/privacy" },
+        { label: t("footer.terms"), to: "/terms" },
       ],
     },
   ];
