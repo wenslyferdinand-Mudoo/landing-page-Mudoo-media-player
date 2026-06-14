@@ -72,11 +72,11 @@ const UserExperience = () => {
               >
                 <div className="absolute inset-0 -z-10 blur-[60px] opacity-40 bg-gradient-to-br from-teal-500 via-blue-500 to-purple-600 rounded-full scale-90" />
                 <div className="phone-bezel rounded-[40px]">
-                  <div className="overflow-hidden rounded-[32px] bg-black">
+                  <div className="overflow-hidden rounded-[32px] bg-black w-[240px] md:w-[280px] aspect-[9/19.5]">
                     <img
                       src={screen.src}
                       alt={screen.label}
-                      className="block w-[240px] md:w-[280px] h-auto"
+                      className="block w-full h-full object-cover object-top"
                       loading="lazy"
                     />
                   </div>

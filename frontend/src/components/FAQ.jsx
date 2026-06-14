@@ -1,19 +1,32 @@
 import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, HelpCircle } from "lucide-react";
+import {
+  Plus,
+  HelpCircle,
+  Headphones,
+  Gem,
+  WifiOff,
+  Wand2,
+  Brain,
+  FolderPlus,
+  Lock,
+  Smartphone,
+  ListMusic,
+  RefreshCcw,
+} from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 
 const FAQ_ITEMS = [
-  { id: "what", icon: "🎧" },
-  { id: "free", icon: "💎" },
-  { id: "offline", icon: "📶" },
-  { id: "diff", icon: "✨" },
-  { id: "ai", icon: "🧠" },
-  { id: "import", icon: "📁" },
-  { id: "privacy", icon: "🔒" },
-  { id: "platforms", icon: "📱" },
-  { id: "playlists", icon: "🎼" },
-  { id: "updates", icon: "🔄" },
+  { id: "what", Icon: Headphones },
+  { id: "free", Icon: Gem },
+  { id: "offline", Icon: WifiOff },
+  { id: "diff", Icon: Wand2 },
+  { id: "ai", Icon: Brain },
+  { id: "import", Icon: FolderPlus },
+  { id: "privacy", Icon: Lock },
+  { id: "platforms", Icon: Smartphone },
+  { id: "playlists", Icon: ListMusic },
+  { id: "updates", Icon: RefreshCcw },
 ];
 
 const FAQ = () => {
@@ -79,6 +92,7 @@ const FAQ = () => {
         <div className="space-y-3" itemScope itemType="https://schema.org/FAQPage">
           {FAQ_ITEMS.map((item, i) => {
             const isOpen = open === i;
+            const Icon = item.Icon;
             return (
               <motion.article
                 key={item.id}
@@ -104,11 +118,31 @@ const FAQ = () => {
                   data-testid={`faq-trigger-${item.id}`}
                   className="w-full flex items-center gap-4 text-left px-5 md:px-7 py-5"
                 >
+                  {/* Ultra-futuristic glass icon — unique color (teal-300) for all FAQ items */}
                   <span
-                    className="flex-shrink-0 text-2xl md:text-3xl select-none"
                     aria-hidden
+                    data-testid={`faq-icon-${item.id}`}
+                    className="relative flex-shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-xl flex items-center justify-center overflow-hidden"
+                    style={{
+                      background:
+                        "linear-gradient(135deg, rgba(94,234,212,0.18) 0%, rgba(94,234,212,0.06) 50%, rgba(255,255,255,0.02) 100%)",
+                      border: "1px solid rgba(94,234,212,0.25)",
+                      boxShadow:
+                        "inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px rgba(255,255,255,0.02), 0 8px 24px -12px rgba(94,234,212,0.35)",
+                      backdropFilter: "blur(14px)",
+                      WebkitBackdropFilter: "blur(14px)",
+                    }}
                   >
-                    {item.icon}
+                    {/* inner highlight */}
+                    <span
+                      aria-hidden
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background:
+                          "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.12) 0%, transparent 60%)",
+                      }}
+                    />
+                    <Icon className="relative w-[18px] h-[18px] md:w-5 md:h-5 text-teal-300" strokeWidth={1.75} />
                   </span>
                   <h3
                     itemProp="name"
