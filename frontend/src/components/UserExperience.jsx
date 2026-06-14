@@ -8,7 +8,7 @@ const SCREENS = [
     label: "Home & Stats",
   },
   {
-    src: "https://customer-assets.emergentagent.com/job_7a13c917-e4f1-451b-aedf-539ab9989b20/artifacts/wzm8sr3m_Screenshot_20260506-111224.jpg",
+    src: "https://customer-assets.emergentagent.com/job_smart-audio-player-3/artifacts/bmrw09ww_Screenshot_20260614-170847.jpg",
     label: "Now Playing",
   },
   {

@@ -6,7 +6,7 @@ import { useI18n } from "../i18n/LanguageContext";
 const VISUALS = [
   {
     id: "now-playing",
-    src: "https://customer-assets.emergentagent.com/job_smart-audio-player-3/artifacts/er5wad9k_image-qmtbzd3pgu.png",
+    src: "https://customer-assets.emergentagent.com/job_smart-audio-player-3/artifacts/bmrw09ww_Screenshot_20260614-170847.jpg",
     titleKey: "showcase.np_title",
     subKey: "showcase.np_sub",
     overlineKey: "showcase.np_overline",
