@@ -1,16 +1,18 @@
 import React from "react";
 import Navigation from "../components/Navigation";
 import Hero from "../components/Hero";
+import WhyMudoo from "../components/WhyMudoo";
 import HowItWorks from "../components/HowItWorks";
-import CoreValue from "../components/CoreValue";
 import Features from "../components/Features";
 import AIIntelligence from "../components/AIIntelligence";
 import AudioExperience from "../components/AudioExperience";
 import UserExperience from "../components/UserExperience";
 import AppShowcase from "../components/AppShowcase";
-import SocialProof from "../components/SocialProof";
+import TrustSecurity from "../components/TrustSecurity";
 import LatestRelease from "../components/LatestRelease";
+import SocialProof from "../components/SocialProof";
 import DownloadSection from "../components/Download";
+import MeetTheFounder from "../components/MeetTheFounder";
 import Footer from "../components/Footer";
 
 const Landing = () => {
@@ -18,16 +20,18 @@ const Landing = () => {
     <main className="relative min-h-screen text-white overflow-x-clip" data-testid="landing-page">
       <Navigation />
       <Hero />
+      <WhyMudoo />
       <HowItWorks />
-      <CoreValue />
       <Features />
       <AIIntelligence />
       <AudioExperience />
       <UserExperience />
       <AppShowcase />
-      <SocialProof />
+      <TrustSecurity />
       <LatestRelease />
+      <SocialProof />
       <DownloadSection />
+      <MeetTheFounder />
       <Footer />
     </main>
   );

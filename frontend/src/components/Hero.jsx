@@ -145,29 +145,44 @@ const Hero = () => {
             initial="hidden"
             animate="visible"
             custom={3}
-            className="mt-9 flex flex-wrap gap-3"
+            className="mt-9 flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-3"
           >
-            <a
-              href={downloadUrl || "#download"}
-              target={downloadUrl ? "_blank" : undefined}
-              rel={downloadUrl ? "noopener noreferrer" : undefined}
-              data-testid="hero-cta-primary"
-              className="group relative inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 font-semibold text-black bg-white hover:bg-slate-100 transition-all shadow-[0_8px_40px_-8px_rgba(255,255,255,0.6)] hover:shadow-[0_8px_40px_-8px_rgba(167,139,250,0.9)]"
-            >
-              <Download className="w-4 h-4 transition-transform group-hover:-translate-y-0.5" />
-              <span>
-                {t("hero.cta_primary")}
-                {version && (
-                  <span className="ml-1.5 text-[10px] font-mono uppercase tracking-wider text-black/60">
-                    v{version}
-                  </span>
-                )}
+            <div className="relative">
+              {/* "Recommended version" badge above CTA */}
+              <span
+                data-testid="hero-cta-badge"
+                className="absolute -top-3 left-4 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.18em] z-10"
+                style={{
+                  background:
+                    "linear-gradient(90deg, #5EEAD4 0%, #A78BFA 100%)",
+                  color: "#0a0a0e",
+                  boxShadow: "0 4px 14px -4px rgba(167,139,250,0.6)",
+                }}
+              >
+                ★ {t("hero.cta_primary_badge")}
               </span>
-            </a>
+              <a
+                href={downloadUrl || "#download"}
+                target={downloadUrl ? "_blank" : undefined}
+                rel={downloadUrl ? "noopener noreferrer" : undefined}
+                data-testid="hero-cta-primary"
+                className="group relative inline-flex items-center gap-2.5 rounded-2xl px-7 py-4 text-base md:text-lg font-semibold text-black bg-white hover:bg-slate-100 transition-all shadow-[0_10px_50px_-10px_rgba(255,255,255,0.7)] hover:shadow-[0_10px_50px_-10px_rgba(167,139,250,1)]"
+              >
+                <Download className="w-5 h-5 transition-transform group-hover:-translate-y-0.5" />
+                <span className="flex flex-col items-start leading-tight">
+                  <span>{t("hero.cta_primary")}</span>
+                  {version && (
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-black/60 mt-0.5">
+                      v{version} · stable
+                    </span>
+                  )}
+                </span>
+              </a>
+            </div>
             <a
               href="#release"
               data-testid="hero-cta-secondary"
-              className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 font-medium text-white border border-white/15 hover:border-white/40 hover:bg-white/5 transition-all"
+              className="inline-flex items-center gap-2 rounded-2xl px-6 py-4 font-medium text-white border border-white/15 hover:border-white/40 hover:bg-white/5 transition-all"
             >
               <Play className="w-4 h-4" />
               {t("hero.cta_secondary")}
