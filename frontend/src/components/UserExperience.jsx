@@ -1,7 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { useI18n } from "../i18n/LanguageContext";
-import { Sparkles } from "lucide-react";
 
 const SCREENS = [
   {
@@ -41,9 +40,8 @@ const UserExperience = () => {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 glass rounded-full px-3.5 py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-[0.25em] text-pink-300"
+            className="inline-flex items-center glass rounded-full px-3.5 py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-[0.25em] text-pink-300"
           >
-            <Sparkles className="w-3.5 h-3.5" />
             {t("ux.overline")}
           </motion.div>
           <motion.h2

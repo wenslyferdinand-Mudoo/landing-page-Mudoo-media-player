@@ -5,7 +5,6 @@ import {
   RefreshCw,
   CheckCircle2,
   AlertTriangle,
-  Sparkles,
   Tag,
   Clock,
   Github,
@@ -166,9 +165,8 @@ const LatestRelease = () => {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 glass rounded-full px-3.5 py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-[0.25em] text-teal-300"
+            className="inline-flex items-center glass rounded-full px-3.5 py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-[0.25em] text-teal-300"
           >
-            <Sparkles className="w-3.5 h-3.5" />
             {t("release.overline")}
           </motion.div>
           <motion.h2

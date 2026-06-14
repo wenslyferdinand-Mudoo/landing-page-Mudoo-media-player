@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Brain, Headphones, Database, Globe, Sparkles } from "lucide-react";
+import { Brain, Headphones, Database, Globe } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 
 const PILLARS = [
@@ -57,9 +57,8 @@ const AboutMudoo = () => {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 glass rounded-full px-3.5 py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-[0.25em] text-purple-300"
+            className="inline-flex items-center glass rounded-full px-3.5 py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-[0.25em] text-purple-300"
           >
-            <Sparkles className="w-3.5 h-3.5" />
             {t("about.overline")}
           </motion.div>
           <motion.h2

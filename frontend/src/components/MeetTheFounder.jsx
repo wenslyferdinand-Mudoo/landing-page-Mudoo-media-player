@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Sparkles, ArrowUpRight, Headphones, BookOpen, Palette, Instagram, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Headphones, BookOpen, Palette, Instagram, MessageCircle } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 
 const WHATSAPP_URL = "https://chat.whatsapp.com/IdYkjCxklq3LoFOREbsl5W";
@@ -231,8 +231,7 @@ const MeetTheFounder = () => {
 
               {/* Content column */}
               <div className="text-center lg:text-left">
-                <div className="inline-flex items-center gap-2 text-[11px] md:text-xs font-bold uppercase tracking-[0.3em] text-teal-300">
-                  <Sparkles className="w-3.5 h-3.5" />
+                <div className="inline-flex items-center text-[11px] md:text-xs font-bold uppercase tracking-[0.3em] text-teal-300">
                   {t("founder.overline")}
                 </div>
 

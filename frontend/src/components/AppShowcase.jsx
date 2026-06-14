@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Sparkles, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 
 const VISUALS = [
@@ -10,8 +10,9 @@ const VISUALS = [
     titleKey: "showcase.np_title",
     subKey: "showcase.np_sub",
     overlineKey: "showcase.np_overline",
-    accent: "from-cyan-400 via-blue-500 to-purple-600",
-    glow: "rgba(96, 165, 250, 0.4)",
+    accent: "from-emerald-300 via-teal-300 to-cyan-400",
+    pill: "text-emerald-300",
+    glow: "rgba(94, 234, 212, 0.4)",
     tags: ["MP3", "FLAC", "WAV", "AAC"],
   },
   {
@@ -21,6 +22,7 @@ const VISUALS = [
     subKey: "showcase.eq_sub",
     overlineKey: "showcase.eq_overline",
     accent: "from-purple-500 via-pink-500 to-orange-400",
+    pill: "text-pink-300",
     glow: "rgba(167, 139, 250, 0.4)",
     tags: ["5-band EQ", "Bass Boost", "Reverb", "Presets"],
   },
@@ -68,10 +70,8 @@ const ShowcaseCard = ({ item, t, reverse, index }) => (
     {/* Text side */}
     <div className="relative [direction:ltr]">
       <div
-        className={`inline-flex items-center gap-2 glass rounded-full px-3.5 py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-[0.25em] bg-gradient-to-r ${item.accent} bg-clip-text text-transparent`}
-        style={{ WebkitBackgroundClip: "text" }}
+        className={`inline-flex items-center glass rounded-full px-3.5 py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-[0.25em] ${item.pill}`}
       >
-        <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
         {t(item.overlineKey)}
       </div>
 
@@ -136,9 +136,8 @@ const AppShowcase = () => {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 glass rounded-full px-3.5 py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-[0.25em] text-purple-300"
+            className="inline-flex items-center glass rounded-full px-3.5 py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-[0.25em] text-purple-300"
           >
-            <Sparkles className="w-3.5 h-3.5" />
             {t("showcase.overline")}
           </motion.div>
           <motion.h2
