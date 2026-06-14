@@ -1,0 +1,64 @@
+{
+  "summary": "Iteration 3 testing (backend admin auth + legal routes + Meet the Founder rewrite). Backend 9/9 pytest pass on Mudoo APIs (health, newsletter public+admin, contact public+admin, release). Frontend: founder section, 3 project cards, CTA + Instagram + WhatsApp links, footer social icons, /about /privacy /terms routes, back-to-home, EN switch on /privacy, mobile particles hidden — all PASS. CRITICAL FRONTEND BUG: Footer 'À propos', 'Confidentialité', 'Conditions', 'FAQ' links still use href='#' and lack data-testid='footer-link-about|privacy|terms' — they DO NOT navigate to the new routes. Also fixed: mobile horizontal overflow on /about /privacy /terms (added overflow-hidden to LegalShell main).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Footer.jsx (linkCols)",
+        "issue": "Footer legal/company links 'À propos', 'FAQ', 'Confidentialité', 'Conditions' are still rendered as <a href='#'> with no data-testid. Spec requires react-router <Link to='/about|/privacy|/terms'> with data-testid='footer-link-about|privacy|terms', and FAQ should be anchor '#faq'. Current linkCols objects only set { label, href: '#' } and never set the `to` property, so the Link branch (l.to ? <Link…/> : <a…/>) never executes for these.",
+        "selector": "[data-testid=footer-link-about] / footer-link-privacy / footer-link-terms (all currently absent in DOM)",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "/about /privacy /terms (mobile 390x844)",
+        "issues": ["Was overflowing horizontally (scrollWidth=545 vs 390) because the 700px blur blob inside LegalShell escaped the viewport. Fixed by adding `overflow-hidden` to the LegalShell <main> wrapper."]
+      }
+    ]
+  },
+  "feature_validation": {
+    "backend_admin_auth": "PASS — 401 without/with-wrong X-Admin-Key on /api/newsletter/subscribers and /api/contact/messages; 200 + list with correct key",
+    "backend_public_endpoints": "PASS — /api/health (db connected), POST /api/newsletter/subscribe, POST /api/contact, GET /api/release all 200",
+    "fr_default_locale": "PASS (when no/explicit localStorage='fr') — hero subheadline contains 'Mudoo est un système audio'. NOTE iter2: navigator.language fallback still in effect for first-time visitors; not in scope of this iteration.",
+    "founder_section": "PASS — data-testid founder-section, founder-card, founder-avatar visible; founder-name='Wensly Ferdinand'; 3 project cards founder-project-mudoo, founder-project-b-blio-tech, founder-project-impact-digital-9 all visible",
+    "founder_cta": "PASS — href=https://chat.whatsapp.com/IdYkjCxklq3LoFOREbsl5W, target=_blank",
+    "founder_instagram": "PASS — href=https://www.instagram.com/mudooapp, target=_blank",
+    "founder_whatsapp": "PASS — href=https://chat.whatsapp.com/IdYkjCxklq3LoFOREbsl5W",
+    "footer_socials": "PASS — social-instagram → instagram.com/mudooapp, social-whatsapp → WhatsApp Beta URL, social-email → mailto:mudooplayer.feedback@gmail.com",
+    "footer_legal_links": "FAIL — see ui_bugs above (missing data-testids and routes still href='#')",
+    "legal_pages_render": "PASS — /about /privacy /terms all expose data-testid=legal-page + data-testid=legal-back-home; back-to-home returns to '/'",
+    "legal_pages_locale_persistence": "PASS — switching localStorage to 'en' then loading /privacy shows 'Privacy policy' heading (FR shows 'Politique de confidentialité')",
+    "founder_single_blob": "PASS — single ambient blob; particles wrapped in .hidden.md:block (display=none on 390x844, visible on 1920x1080); no console errors from founder section",
+    "no_horizontal_overflow": "PASS on home (390); on /about /privacy /terms PASS only after my fix (was failing)"
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_mudoo_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix Footer.jsx linkCols: add `to: '/about'`, `to: '/privacy'`, `to: '/terms'` (and keep FAQ as `href: '#faq'`), and ensure the rendered <Link> includes data-testid='footer-link-about'/'footer-link-privacy'/'footer-link-terms'. Example: { label: t('footer.about'), to: '/about' }, { label: t('footer.faq'), href: '#faq' }, { label: t('footer.privacy'), to: '/privacy' }, { label: t('footer.terms'), to: '/terms' }.",
+    "(Optional) Add data-testid to FAQ footer anchor too (e.g. footer-link-faq) for parity."
+  ],
+  "critical_code_review_comments": [
+    "Footer.jsx renders the legal `to` branch via `l.to ? <Link/> : <a/>` but the data source never sets `l.to` for legal items — dead branch, route never reached from footer. This is the root cause of the missing data-testids and the broken navigation.",
+    "LegalShell.jsx — fixed: <main> needed `overflow-hidden` because the absolute 700px-wide blob escaped on narrow viewports. Pattern: any decorative absolute child wider than the smallest supported viewport requires `overflow-hidden` on the relative ancestor.",
+    "server.py — clean implementation: `require_admin` Depends correctly returns 401 for missing/incorrect X-Admin-Key; mongo _id is excluded via projection on both admin GETs. Good.",
+    "server.py @app.on_event uses deprecated FastAPI startup/shutdown events; consider migrating to lifespan handlers in a future cleanup (non-blocking)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_mudoo_api.py (new)",
+    "/app/frontend/src/pages/LegalShell.jsx (added overflow-hidden to main)"
+  ],
+  "success_rate": {"backend": "100% (9/9)", "frontend": "~92% — 1 HIGH bug on footer legal navigation; remainder pass after legal-page overflow fix"},
+  "test_credentials": "ADMIN_API_KEY 'fLPK7PP-j6TDodW2D52qBSDZSDH6WKQtosr63xtrdcY' via X-Admin-Key header — verified working.",
+  "seed_data_creation": "Created TEST_-prefixed newsletter + contact entries via public POSTs during pytest runs (3 docs total). Safe to keep — prefixed for future cleanup.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend admin auth confirmed working via /app/backend/tests/test_mudoo_api.py (use BASE_URL=REACT_APP_BACKEND_URL or http://localhost:8001). Default locale auto-detection from navigator.language is still in place — to test FR set localStorage.setItem('mudoo_locale','fr') before navigation. After main agent fixes Footer linkCols, verify selectors data-testid=footer-link-about/privacy/terms exist and clicking them lands on /about, /privacy, /terms respectively while preserving the chosen locale.",
+  "rca_of_the_issue": "Footer.jsx defines linkCols entries with only { label, href }; the rendering map uses `l.to ? <Link>{...}/> : <a href={l.href}/>`. Since none of the legal/FAQ entries set `to`, all fall to the <a href='#'> branch — no data-testid is emitted and clicking does not change route. Mitigation: change linkCols data to use `to` for /about, /privacy, /terms and `href: '#faq'` for FAQ; the existing Link branch already injects the proper data-testid via `footer-link-${l.to.slice(1)}`."
+}

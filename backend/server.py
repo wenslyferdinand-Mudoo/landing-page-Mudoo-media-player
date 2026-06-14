@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Header, Depends
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -65,6 +65,16 @@ class ContactRecord(BaseModel):
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
+# ===== Admin auth =====
+ADMIN_API_KEY = os.environ.get("ADMIN_API_KEY")
+
+
+def require_admin(x_admin_key: Optional[str] = Header(default=None)):
+    if not ADMIN_API_KEY or x_admin_key != ADMIN_API_KEY:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return True
+
+
 # ===== Routes =====
 @api_router.get("/")
 async def root():
@@ -94,7 +104,7 @@ async def newsletter_subscribe(payload: NewsletterSubscribe):
 
 
 @api_router.get("/newsletter/subscribers", response_model=List[NewsletterRecord])
-async def list_subscribers():
+async def list_subscribers(_: bool = Depends(require_admin)):
     items = await db.newsletter.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
     return items
 
@@ -113,7 +123,7 @@ async def contact_create(payload: ContactCreate):
 
 
 @api_router.get("/contact/messages", response_model=List[ContactRecord])
-async def list_contacts():
+async def list_contacts(_: bool = Depends(require_admin)):
     items = await db.contact_messages.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
     return items
 

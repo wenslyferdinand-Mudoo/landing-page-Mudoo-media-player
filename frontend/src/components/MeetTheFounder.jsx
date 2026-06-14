@@ -1,11 +1,13 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Sparkles, ArrowUpRight } from "lucide-react";
+import { Sparkles, ArrowUpRight, Headphones, BookOpen, Palette, Instagram, MessageCircle } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
+
+const WHATSAPP_URL = "https://chat.whatsapp.com/IdYkjCxklq3LoFOREbsl5W";
+const INSTAGRAM_URL = "https://www.instagram.com/mudooapp";
 
 /* -----------------------------------------------------------
    FounderAvatar — pure-SVG stylized AI portrait.
-   Premium, minimal, neon-accented bust silhouette.
 ----------------------------------------------------------- */
 const FounderAvatar = () => (
   <svg
@@ -50,142 +52,63 @@ const FounderAvatar = () => (
       </filter>
     </defs>
 
-    {/* Background gradient field */}
     <circle cx="110" cy="110" r="108" fill="url(#avBg)" />
     <circle cx="110" cy="110" r="108" fill="url(#avHighlight)" />
 
-    {/* Subtle neon arcs */}
     <g opacity="0.45" filter="url(#softGlow)">
-      <circle
-        cx="110"
-        cy="110"
-        r="92"
-        fill="none"
-        stroke="url(#avEdge)"
-        strokeWidth="0.6"
-        strokeDasharray="3 6"
-      />
-      <circle
-        cx="110"
-        cy="110"
-        r="78"
-        fill="none"
-        stroke="#5EEAD4"
-        strokeOpacity="0.25"
-        strokeWidth="0.5"
-      />
+      <circle cx="110" cy="110" r="92" fill="none" stroke="url(#avEdge)" strokeWidth="0.6" strokeDasharray="3 6" />
+      <circle cx="110" cy="110" r="78" fill="none" stroke="#5EEAD4" strokeOpacity="0.25" strokeWidth="0.5" />
     </g>
 
-    {/* Shoulder / neck base */}
-    <path
-      d="M30 200 C50 160 70 152 110 152 C150 152 170 160 190 200 L190 220 L30 220 Z"
-      fill="url(#avNeck)"
-    />
+    <path d="M30 200 C50 160 70 152 110 152 C150 152 170 160 190 200 L190 220 L30 220 Z" fill="url(#avNeck)" />
+    <path d="M62 198 C82 172 100 170 110 170 C120 170 138 172 158 198 L158 210 L62 210 Z" fill="#13141F" stroke="rgba(94,234,212,0.18)" strokeWidth="0.6" />
+    <line x1="110" y1="170" x2="110" y2="210" stroke="rgba(167,139,250,0.35)" strokeWidth="0.8" />
 
-    {/* Collar / shirt accent */}
-    <path
-      d="M62 198 C82 172 100 170 110 170 C120 170 138 172 158 198 L158 210 L62 210 Z"
-      fill="#13141F"
-      stroke="rgba(94,234,212,0.18)"
-      strokeWidth="0.6"
-    />
-    <line
-      x1="110"
-      y1="170"
-      x2="110"
-      y2="210"
-      stroke="rgba(167,139,250,0.35)"
-      strokeWidth="0.8"
-    />
-
-    {/* Neck */}
-    <path
-      d="M92 150 L92 168 Q110 178 128 168 L128 150 Z"
-      fill="url(#avSkin)"
-    />
-
-    {/* Head (rounded oval) */}
+    <path d="M92 150 L92 168 Q110 178 128 168 L128 150 Z" fill="url(#avSkin)" />
     <ellipse cx="110" cy="100" rx="42" ry="50" fill="url(#avSkin)" />
+    <ellipse cx="92" cy="100" rx="14" ry="22" fill="#FFFFFF" opacity="0.04" />
 
-    {/* Subtle face highlight (left cheek) */}
-    <ellipse
-      cx="92"
-      cy="100"
-      rx="14"
-      ry="22"
-      fill="#FFFFFF"
-      opacity="0.04"
-    />
+    <path d="M68 78 Q72 56 110 50 Q148 56 152 78 Q150 90 144 90 Q138 70 110 66 Q82 70 76 90 Q70 90 68 78 Z" fill="url(#avHair)" />
+    <path d="M70 92 Q72 82 80 80 Q86 82 84 92 Z" fill="#0A0B12" />
+    <path d="M150 92 Q148 82 140 80 Q134 82 136 92 Z" fill="#0A0B12" />
 
-    {/* Hair / fade silhouette */}
-    <path
-      d="M68 78 Q72 56 110 50 Q148 56 152 78 Q150 90 144 90 Q138 70 110 66 Q82 70 76 90 Q70 90 68 78 Z"
-      fill="url(#avHair)"
-    />
-    <path
-      d="M70 92 Q72 82 80 80 Q86 82 84 92 Z"
-      fill="#0A0B12"
-    />
-    <path
-      d="M150 92 Q148 82 140 80 Q134 82 136 92 Z"
-      fill="#0A0B12"
-    />
+    <path d="M86 96 Q94 94 102 96" stroke="#0A0B12" strokeWidth="2" strokeLinecap="round" fill="none" />
+    <path d="M118 96 Q126 94 134 96" stroke="#0A0B12" strokeWidth="2" strokeLinecap="round" fill="none" />
 
-    {/* Eyebrows */}
-    <path
-      d="M86 96 Q94 94 102 96"
-      stroke="#0A0B12"
-      strokeWidth="2"
-      strokeLinecap="round"
-      fill="none"
-    />
-    <path
-      d="M118 96 Q126 94 134 96"
-      stroke="#0A0B12"
-      strokeWidth="2"
-      strokeLinecap="round"
-      fill="none"
-    />
-
-    {/* Eyes — neon cyan accent */}
     <g filter="url(#softGlow)">
       <ellipse cx="94" cy="104" rx="3" ry="2" fill="#5EEAD4" />
       <ellipse cx="126" cy="104" rx="3" ry="2" fill="#5EEAD4" />
     </g>
 
-    {/* Nose (subtle) */}
-    <path
-      d="M110 110 L108 124 Q110 126 112 124 Z"
-      fill="#0A0B12"
-      opacity="0.45"
-    />
-
-    {/* Mouth — confident neutral */}
-    <path
-      d="M100 134 Q110 138 120 134"
-      stroke="#0A0B12"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      fill="none"
-    />
-
-    {/* Jaw shadow */}
-    <path
-      d="M76 130 Q88 156 110 158 Q132 156 144 130"
-      stroke="rgba(0,0,0,0.35)"
-      strokeWidth="1"
-      fill="none"
-    />
-
-    {/* Floating accent dots (neon) */}
-    <g opacity="0.9">
-      <circle cx="178" cy="62" r="2" fill="#5EEAD4" />
-      <circle cx="40" cy="148" r="1.6" fill="#A78BFA" />
-      <circle cx="170" cy="160" r="1.8" fill="#F472B6" />
-      <circle cx="48" cy="60" r="1.4" fill="#60A5FA" />
-    </g>
+    <path d="M110 110 L108 124 Q110 126 112 124 Z" fill="#0A0B12" opacity="0.45" />
+    <path d="M100 134 Q110 138 120 134" stroke="#0A0B12" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+    <path d="M76 130 Q88 156 110 158 Q132 156 144 130" stroke="rgba(0,0,0,0.35)" strokeWidth="1" fill="none" />
   </svg>
 );
+
+const PROJECTS = [
+  {
+    icon: Headphones,
+    name: "Mudoo",
+    color: "#5EEAD4",
+    glow: "rgba(94,234,212,0.25)",
+    descKey: "founder.building_1",
+  },
+  {
+    icon: BookOpen,
+    name: "B.Blio Tech",
+    color: "#A78BFA",
+    glow: "rgba(167,139,250,0.25)",
+    descKey: "founder.building_2",
+  },
+  {
+    icon: Palette,
+    name: "Impact Digital 9",
+    color: "#F472B6",
+    glow: "rgba(244,114,182,0.25)",
+    descKey: "founder.building_3",
+  },
+];
 
 const MeetTheFounder = () => {
   const { t } = useI18n();
@@ -196,77 +119,48 @@ const MeetTheFounder = () => {
       data-testid="founder-section"
       className="relative py-24 md:py-32 overflow-hidden"
     >
-      {/* Ambient background */}
+      {/* Single ambient blob — GPU-light, static blur */}
       <div className="absolute inset-0 pointer-events-none">
-        {/* Animated gradient blob 1 */}
-        <motion.div
-          aria-hidden
-          animate={{
-            x: [0, 40, -20, 0],
-            y: [0, -20, 30, 0],
-            scale: [1, 1.1, 0.95, 1],
-          }}
-          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/4 -left-32 w-[520px] h-[520px] rounded-full bg-purple-600/15 blur-[140px]"
-        />
-        <motion.div
-          aria-hidden
-          animate={{
-            x: [0, -30, 20, 0],
-            y: [0, 30, -20, 0],
-            scale: [1, 0.95, 1.08, 1],
-          }}
-          transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-1/4 -right-32 w-[520px] h-[520px] rounded-full bg-teal-500/15 blur-[140px]"
-        />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] rounded-full bg-purple-600/12 blur-[160px]" />
 
-        {/* Floating ambient particles */}
-        {[...Array(14)].map((_, i) => {
-          const left = (i * 73) % 100;
-          const top = (i * 41) % 100;
-          const size = 2 + (i % 3);
-          const color = ["#5EEAD4", "#A78BFA", "#F472B6", "#60A5FA"][i % 4];
-          const duration = 8 + (i % 5) * 2;
-          return (
-            <motion.span
-              key={i}
-              aria-hidden
-              initial={{ opacity: 0 }}
-              animate={{
-                opacity: [0, 0.6, 0],
-                y: [0, -30, 0],
-              }}
-              transition={{
-                duration,
-                repeat: Infinity,
-                delay: i * 0.7,
-                ease: "easeInOut",
-              }}
-              className="absolute rounded-full"
-              style={{
-                left: `${left}%`,
-                top: `${top}%`,
-                width: size,
-                height: size,
-                background: color,
-                boxShadow: `0 0 ${size * 4}px ${color}`,
-              }}
-            />
-          );
-        })}
+        {/* Particles — desktop only, reduced from 14 to 6, opacity-only animation (GPU-light) */}
+        <div className="hidden md:block" aria-hidden>
+          {[0, 1, 2, 3, 4, 5].map((i) => {
+            const left = (i * 73 + 13) % 100;
+            const top = (i * 41 + 7) % 100;
+            const size = 2 + (i % 2);
+            const color = ["#5EEAD4", "#A78BFA", "#F472B6"][i % 3];
+            return (
+              <motion.span
+                key={i}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0, 0.55, 0] }}
+                transition={{ duration: 8 + (i % 3) * 2, repeat: Infinity, delay: i * 0.9, ease: "easeInOut" }}
+                className="absolute rounded-full"
+                style={{
+                  left: `${left}%`,
+                  top: `${top}%`,
+                  width: size,
+                  height: size,
+                  background: color,
+                  boxShadow: `0 0 ${size * 4}px ${color}`,
+                }}
+              />
+            );
+          })}
+        </div>
       </div>
 
       <div className="relative max-w-5xl mx-auto px-6 md:px-10">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.9, ease: "easeOut" }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
           data-testid="founder-card"
-          whileHover={{ y: -4 }}
           className="relative group rounded-3xl"
         >
-          {/* Gradient border (purple → teal) */}
+          {/* Gradient border */}
           <div
             aria-hidden
             className="absolute inset-0 rounded-3xl p-[1px] opacity-80 group-hover:opacity-100 transition-opacity"
@@ -278,16 +172,6 @@ const MeetTheFounder = () => {
             <div className="w-full h-full rounded-3xl bg-[#0a0a0e]" />
           </div>
 
-          {/* Animated gradient sheen on hover */}
-          <motion.div
-            aria-hidden
-            className="absolute inset-0 rounded-3xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700"
-            style={{
-              background:
-                "linear-gradient(120deg, transparent 30%, rgba(167,139,250,0.12) 50%, transparent 70%)",
-            }}
-          />
-
           {/* Card content */}
           <div
             className="relative rounded-3xl p-8 md:p-12 lg:p-14 backdrop-blur-3xl"
@@ -296,11 +180,11 @@ const MeetTheFounder = () => {
                 "radial-gradient(ellipse at top left, rgba(167,139,250,0.06) 0%, rgba(10,10,14,0.85) 60%)",
             }}
           >
-            <div className="grid lg:grid-cols-[260px_1fr] gap-8 lg:gap-12 items-center">
-              {/* Avatar */}
-              <div className="relative flex justify-center lg:justify-start">
+            <div className="grid lg:grid-cols-[260px_1fr] gap-8 lg:gap-12 items-start">
+              {/* Avatar column */}
+              <div className="relative flex justify-center lg:justify-start lg:pt-3">
                 <div className="relative w-44 h-44 md:w-52 md:h-52 lg:w-60 lg:h-60">
-                  {/* Soft glow halo */}
+                  {/* Static soft halo */}
                   <div
                     aria-hidden
                     className="absolute inset-0 rounded-full blur-2xl opacity-70"
@@ -328,15 +212,11 @@ const MeetTheFounder = () => {
                       <FounderAvatar />
                     </div>
                   </div>
-                  {/* Rotating accent ring */}
+                  {/* Rotating accent ring (GPU transform-only — keep this) */}
                   <motion.div
                     aria-hidden
                     animate={{ rotate: 360 }}
-                    transition={{
-                      duration: 30,
-                      repeat: Infinity,
-                      ease: "linear",
-                    }}
+                    transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
                     className="absolute -inset-2 rounded-full pointer-events-none"
                     style={{
                       background:
@@ -349,78 +229,104 @@ const MeetTheFounder = () => {
                 </div>
               </div>
 
-              {/* Content */}
+              {/* Content column */}
               <div className="text-center lg:text-left">
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.15 }}
-                  className="inline-flex items-center gap-2 text-[11px] md:text-xs font-bold uppercase tracking-[0.3em] text-teal-300"
-                >
+                <div className="inline-flex items-center gap-2 text-[11px] md:text-xs font-bold uppercase tracking-[0.3em] text-teal-300">
                   <Sparkles className="w-3.5 h-3.5" />
                   {t("founder.overline")}
-                </motion.div>
+                </div>
 
-                <motion.h2
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.2, duration: 0.6 }}
+                <h2
                   data-testid="founder-name"
                   className="font-display mt-4 text-3xl md:text-4xl lg:text-5xl font-semibold text-white tracking-tighter"
                 >
                   Wensly Ferdinand
-                </motion.h2>
+                </h2>
 
-                <motion.p
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.25 }}
-                  className="mt-3 text-sm md:text-base text-slate-300"
-                >
+                <p className="mt-3 text-sm md:text-base text-slate-300">
                   <span className="bg-clip-text text-transparent bg-gradient-to-r from-teal-300 via-purple-300 to-pink-300">
                     {t("founder.role")}
                   </span>
-                </motion.p>
+                </p>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.3, duration: 0.6 }}
-                  className="mt-6 space-y-4 text-slate-400 leading-relaxed text-base md:text-[17px] max-w-xl mx-auto lg:mx-0"
-                >
+                <div className="mt-6 space-y-4 text-slate-400 leading-relaxed text-base md:text-[17px] max-w-xl mx-auto lg:mx-0">
                   <p>{t("founder.bio_1")}</p>
                   <p>{t("founder.bio_2")}</p>
-                </motion.div>
+                </div>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.4 }}
-                  className="mt-8 flex justify-center lg:justify-start"
+                {/* What I'm building — founder credibility engine */}
+                <div
+                  data-testid="founder-building"
+                  className="mt-8 pt-7 border-t border-white/8"
                 >
+                  <div className="flex items-center gap-2 mb-4">
+                    <span
+                      className="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.28em]"
+                      style={{
+                        background:
+                          "linear-gradient(90deg, #5EEAD4, #A78BFA, #F472B6)",
+                        WebkitBackgroundClip: "text",
+                        WebkitTextFillColor: "transparent",
+                        backgroundClip: "text",
+                      }}
+                    >
+                      💡 {t("founder.building_title")}
+                    </span>
+                  </div>
+
+                  <ul className="grid sm:grid-cols-3 gap-3">
+                    {PROJECTS.map((p) => {
+                      const Icon = p.icon;
+                      return (
+                        <li
+                          key={p.name}
+                          data-testid={`founder-project-${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                          className="relative rounded-xl p-3.5 bg-white/[0.03] border border-white/8 hover:border-white/15 transition-colors text-left"
+                        >
+                          <div className="flex items-center gap-2.5 mb-1.5">
+                            <span
+                              className="w-7 h-7 rounded-lg inline-flex items-center justify-center"
+                              style={{
+                                background: p.glow,
+                                boxShadow: `0 0 0 1px ${p.color}30`,
+                              }}
+                            >
+                              <Icon className="w-3.5 h-3.5" style={{ color: p.color }} />
+                            </span>
+                            <span className="font-display text-sm font-semibold text-white tracking-tight">
+                              {p.name}
+                            </span>
+                          </div>
+                          <p className="text-[11.5px] md:text-xs text-slate-400 leading-snug">
+                            {t(p.descKey)}
+                          </p>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+
+                {/* Primary CTA + social row */}
+                <div className="mt-8 flex flex-wrap items-center gap-3 justify-center lg:justify-start">
                   <motion.a
-                    href="#why"
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     data-testid="founder-cta"
-                    whileHover={{ scale: 1.05 }}
+                    whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.97 }}
                     transition={{ type: "spring", stiffness: 320, damping: 18 }}
                     className="group relative inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm md:text-base font-semibold text-white"
                     style={{
                       background:
-                        "linear-gradient(135deg, rgba(167,139,250,0.18) 0%, rgba(94,234,212,0.18) 100%)",
-                      border: "1px solid rgba(167,139,250,0.4)",
+                        "linear-gradient(135deg, rgba(167,139,250,0.22) 0%, rgba(94,234,212,0.22) 100%)",
+                      border: "1px solid rgba(167,139,250,0.45)",
                       boxShadow:
                         "0 0 0 1px rgba(255,255,255,0.04), 0 10px 30px -10px rgba(167,139,250,0.5)",
                     }}
                   >
                     <span className="relative z-10">{t("founder.cta")}</span>
                     <ArrowUpRight className="relative z-10 w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    {/* Hover glow */}
                     <span
                       aria-hidden
                       className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
@@ -431,7 +337,33 @@ const MeetTheFounder = () => {
                       }}
                     />
                   </motion.a>
-                </motion.div>
+
+                  <a
+                    href={INSTAGRAM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="founder-instagram"
+                    aria-label={t("founder.social_instagram")}
+                    title={t("founder.social_instagram")}
+                    className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-medium text-slate-200 border border-white/12 hover:border-white/25 hover:text-white transition-colors"
+                  >
+                    <Instagram className="w-4 h-4" />
+                    <span className="hidden sm:inline">@mudooapp</span>
+                  </a>
+
+                  <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="founder-whatsapp"
+                    aria-label={t("founder.social_whatsapp")}
+                    title={t("founder.social_whatsapp")}
+                    className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-medium text-slate-200 border border-white/12 hover:border-white/25 hover:text-white transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span className="hidden sm:inline">WhatsApp Beta</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>

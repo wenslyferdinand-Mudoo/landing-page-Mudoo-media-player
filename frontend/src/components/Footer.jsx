@@ -1,13 +1,16 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import axios from "axios";
-import { Mail, Send, Github, Twitter, Instagram, Music2 } from "lucide-react";
+import { Mail, Send, MessageCircle, Instagram, Music2 } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 import { toast } from "sonner";
 
 const LOGO = "https://customer-assets.emergentagent.com/job_7a13c917-e4f1-451b-aedf-539ab9989b20/artifacts/8b1o08ol_logo.png";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const CONTACT_EMAIL = "mudooplayer.feedback@gmail.com";
+const INSTAGRAM_URL = "https://www.instagram.com/mudooapp";
+const WHATSAPP_URL = "https://chat.whatsapp.com/IdYkjCxklq3LoFOREbsl5W";
 
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
@@ -233,16 +236,40 @@ const Footer = () => {
               {t("footer.tagline")}
             </p>
             <div className="mt-6 flex items-center gap-3">
-              <a href="#" data-testid="social-twitter" className="w-9 h-9 glass rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:border-white/20 transition-all">
-                <Twitter className="w-4 h-4" />
-              </a>
-              <a href="#" data-testid="social-instagram" className="w-9 h-9 glass rounded-lg flex items-center justify-center text-slate-300 hover:text-white transition-all">
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram @mudooapp"
+                data-testid="social-instagram"
+                className="w-9 h-9 glass rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:border-white/20 transition-all"
+              >
                 <Instagram className="w-4 h-4" />
               </a>
-              <a href="#" data-testid="social-github" className="w-9 h-9 glass rounded-lg flex items-center justify-center text-slate-300 hover:text-white transition-all">
-                <Github className="w-4 h-4" />
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp Beta Testers"
+                data-testid="social-whatsapp"
+                className="w-9 h-9 glass rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:border-white/20 transition-all"
+              >
+                <MessageCircle className="w-4 h-4" />
               </a>
-              <a href="#" data-testid="social-music" className="w-9 h-9 glass rounded-lg flex items-center justify-center text-slate-300 hover:text-white transition-all">
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                aria-label="Email"
+                data-testid="social-email"
+                className="w-9 h-9 glass rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:border-white/20 transition-all"
+              >
+                <Mail className="w-4 h-4" />
+              </a>
+              <a
+                href="#download"
+                aria-label="Music"
+                data-testid="social-music"
+                className="w-9 h-9 glass rounded-lg flex items-center justify-center text-slate-300 hover:text-white transition-all"
+              >
                 <Music2 className="w-4 h-4" />
               </a>
             </div>
@@ -256,12 +283,22 @@ const Footer = () => {
               <ul className="space-y-2.5">
                 {col.links.map((l, k) => (
                   <li key={k}>
-                    <a
-                      href={l.href}
-                      className="text-sm text-slate-300 hover:text-white transition-colors"
-                    >
-                      {l.label}
-                    </a>
+                    {l.to ? (
+                      <Link
+                        to={l.to}
+                        data-testid={`footer-link-${l.to.slice(1)}`}
+                        className="text-sm text-slate-300 hover:text-white transition-colors"
+                      >
+                        {l.label}
+                      </Link>
+                    ) : (
+                      <a
+                        href={l.href}
+                        className="text-sm text-slate-300 hover:text-white transition-colors"
+                      >
+                        {l.label}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
