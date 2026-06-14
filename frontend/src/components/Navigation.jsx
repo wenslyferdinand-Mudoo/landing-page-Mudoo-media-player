@@ -327,7 +327,7 @@ const Navigation = () => {
                   {locales.map((l) => (
                     <button
                       key={l.code}
-                      onClick={() => setLocale(l.code)}
+                      onClick={() => { setLocale(l.code); setMobileOpen(false); }}
                       data-testid={`locale-mobile-${l.code}`}
                       className={`text-xs px-3 py-1.5 rounded-full transition-all ${
                         l.code === locale

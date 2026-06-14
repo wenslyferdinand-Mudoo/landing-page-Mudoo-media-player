@@ -10,8 +10,8 @@ export const LanguageProvider = ({ children }) => {
     if (typeof window === "undefined") return "fr";
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored && translations[stored]) return stored;
-    const browser = (navigator.language || "fr").slice(0, 2);
-    return translations[browser] ? browser : "fr";
+    // FR is the primary language: default to FR for first-time visitors.
+    return "fr";
   });
 
   useEffect(() => {

@@ -46,9 +46,20 @@ Build a premium, high-conversion, global-grade landing page for **Mudoo** — an
 - ✅ MongoDB unique index on newsletter.email at startup
 - ✅ data-testid coverage across all interactive elements
 
-## Verified Tests (iteration_1)
-- Backend: 10/10 pytest passing (100%)
-- Frontend: 95% — all locales, EQ presets, testimonials, downloads, newsletter, contact, mailto verified
+## What's Been Implemented (February 2026)
+- ✅ CRO rebuild: Hero v2, WhyMudoo, TrustSecurity, HowItWorks, AppShowcase, MeetTheFounder
+- ✅ Firebase JSON → GitHub Releases automated version fetcher (`useRelease.js` + `LatestRelease.jsx`)
+- ✅ Backend `/api/release` CORS fallback proxy
+- ✅ Animated hamburger + magnetic navigation
+- ✅ **AboutMudoo section**: 4-pillar grid (AI / Audio / Engine / Vision) + closing statement
+- ✅ **FAQ section**: 10 Mudoo-specific questions (what/free/offline/diff/ai/import/privacy/platforms/playlists/updates), accordion exclusivity, FAQPage JSON-LD for SEO, mailto fallback
+- ✅ Full FR/EN/HT/ES translations for About, FAQ, Founder blocks
+- ✅ Default locale forced to FR (primary language) for first-time visitors
+- ✅ Mobile language switcher auto-closes drawer on selection
+
+## Verified Tests
+- iteration_1 — Backend: 10/10 pytest passing (100%), Frontend: 95%
+- iteration_2 (Feb 2026) — Frontend 100% functional: About/FAQ/LatestRelease/i18n FR-EN-HT-ES/mobile 390x844 all PASS
 
 ## Backlog
 ### P1 (next sprint)
