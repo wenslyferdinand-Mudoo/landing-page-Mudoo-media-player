@@ -2,6 +2,7 @@ import React from "react";
 import Navigation from "../components/Navigation";
 import Hero from "../components/Hero";
 import WhyMudoo from "../components/WhyMudoo";
+import AboutMudoo from "../components/AboutMudoo";
 import HowItWorks from "../components/HowItWorks";
 import Features from "../components/Features";
 import AIIntelligence from "../components/AIIntelligence";
@@ -12,6 +13,7 @@ import TrustSecurity from "../components/TrustSecurity";
 import LatestRelease from "../components/LatestRelease";
 import SocialProof from "../components/SocialProof";
 import DownloadSection from "../components/Download";
+import FAQ from "../components/FAQ";
 import MeetTheFounder from "../components/MeetTheFounder";
 import Footer from "../components/Footer";
 
@@ -21,6 +23,7 @@ const Landing = () => {
       <Navigation />
       <Hero />
       <WhyMudoo />
+      <AboutMudoo />
       <HowItWorks />
       <Features />
       <AIIntelligence />
@@ -31,6 +34,7 @@ const Landing = () => {
       <LatestRelease />
       <SocialProof />
       <DownloadSection />
+      <FAQ />
       <MeetTheFounder />
       <Footer />
     </main>
