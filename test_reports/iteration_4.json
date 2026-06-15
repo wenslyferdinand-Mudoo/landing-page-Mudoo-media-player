@@ -1,0 +1,62 @@
+{
+  "summary": "Iteration 4 — Resend email integration + relative /api URLs. Backend 13/13 pytest pass: health, newsletter public+admin+duplicate+invalid-email-422, contact public+admin+invalid-email-422, release proxy, AND Resend log-side-effect assertion (real 'Resend OK -> mudooplayer.feedback@gmail.com' lines confirmed in backend.err.log). Frontend Playwright: empty contact form -> 3 inline errors + 'Vérifiez les champs en surbrillance.' toast; invalid email only -> only contact-email-err; valid submit -> fields clear + green toast 'Message envoyé. Merci !'; field errors auto-clear on typing (onChange). Newsletter valid submit -> 'Merci ! Vous êtes inscrit.' toast. All API calls use same-origin relative URLs (/api/contact, /api/newsletter/subscribe) — verified via Network log. ONE minor spec deviation: newsletter form lacks `noValidate`, so invalid-email submit triggers the browser's native HTML5 popup instead of the in-app 'newsletter.invalid' toast.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Footer.jsx (newsletter form)",
+        "issue": "Newsletter <form data-testid='newsletter-form'> is missing the `noValidate` attribute. The email input has `type='email' required`, so an invalid email triggers the browser's native validation popup ('Please include an @ in the email address...') and the request never reaches submitNewsletter, so the spec-required 'newsletter.invalid' toast never fires. The contact form correctly uses noValidate; newsletter form should match for consistency.",
+        "selector": "form[data-testid='newsletter-form']",
+        "priority": "LOW"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "feature_validation": {
+    "backend_health": "PASS — /api/health -> {status:ok, db:connected}",
+    "backend_contact_valid": "PASS — POST /api/contact -> 200 {success:true, id, message:'received'}; backend logs show 'Resend OK -> mudooplayer.feedback@gmail.com (id=...)'",
+    "backend_contact_invalid_email_422": "PASS — Pydantic EmailStr rejects 'not-an-email' with 422",
+    "backend_newsletter_subscribe": "PASS — first POST -> 200 {message:'subscribed'}; second POST same email -> 200 {message:'already_subscribed'} (no duplicate Resend send for repeat)",
+    "backend_newsletter_invalid_email_422": "PASS — EmailStr rejects 422",
+    "backend_admin_auth": "PASS — /api/newsletter/subscribers and /api/contact/messages return 401 without and with-wrong X-Admin-Key; 200 with correct key; _id excluded",
+    "backend_release_proxy": "PASS — /api/release returns Firebase JSON with `version` key (cached 30s)",
+    "resend_email_side_effect": "PASS — 'Resend OK -> mudooplayer.feedback@gmail.com' lines confirmed in /var/log/supervisor/backend.err.log for both contact and newsletter submissions made by the test suite",
+    "frontend_contact_empty_submit": "PASS — 3 inline errors emitted (contact-name-err 'Nom requis (min. 2 caractères).', contact-email-err 'Email invalide.', contact-message-err 'Message trop court (min. 5 caractères).') + toast 'Vérifiez les champs en surbrillance.'; no native browser popup (noValidate respected)",
+    "frontend_contact_invalid_email_only": "PASS — only contact-email-err is rendered; name+message errors absent",
+    "frontend_contact_valid_submit": "PASS — fields cleared (name/email/message all ''), green success toast 'Message envoyé. Merci !' captured",
+    "frontend_field_errors_clear_on_type": "PASS — typing in the name input cleared the previously-set fieldErrors.name (onChange reset confirmed)",
+    "frontend_newsletter_valid_submit": "PASS — toast 'Merci ! Vous êtes inscrit.' captured; field cleared",
+    "frontend_newsletter_invalid_email": "PARTIAL — native browser popup blocks submission instead of in-app toast (see ui_bugs above)",
+    "frontend_relative_api_urls": "PASS — Network log confirms both POST /api/contact and POST /api/newsletter/subscribe are issued to the same origin as the page (https://smart-audio-player-3.preview.emergentagent.com/api/...); no absolute REACT_APP_BACKEND_URL leakage detected"
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_mudoo_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Low priority) Add `noValidate` attribute to the newsletter <form data-testid='newsletter-form'> in /app/frontend/src/components/Footer.jsx so the app's own 'newsletter.invalid' toast can fire on invalid email instead of the browser's native popup. Single-attribute change, identical to the existing contact-form pattern."
+  ],
+  "critical_code_review_comments": [
+    "server.py send_email() correctly wraps the blocking resend.Emails.send call in asyncio.to_thread and is dispatched via asyncio.create_task — non-blocking response path verified (200 returns in <100 ms while email completes ~5s later). Good.",
+    "server.py — newsletter_subscribe relies on a Python-level pre-check (find_one) for duplicates AND a unique mongo index created on startup. Both layers active — defensive. Duplicate path correctly skips the Resend send, avoiding inbox spam.",
+    "server.py _esc() HTML-escapes all user-supplied fields before injecting into email HTML — XSS surface in delivered emails is covered.",
+    "server.py SENDER_EMAIL defaults to 'onboarding@resend.dev' if env missing — this is Resend's sandbox/test domain and works only for the account owner's verified address. For production volume past the test inbox, a verified custom domain should be configured.",
+    "Footer.jsx — newsletter form missing noValidate (see ui_bugs).",
+    "Footer.jsx — onChange handlers correctly clear fieldErrors[field] for each contact input (name/email/message). Consistent pattern.",
+    "Footer.jsx — all API calls now use relative `${API}/...` with API='/api'; the previous REACT_APP_BACKEND_URL dependency is gone. Verified live."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_mudoo_api.py (extended with TestResendIntegration class: 4 new tests for invalid-email 422 on both endpoints, duplicate-newsletter idempotency, and Resend log-side-effect assertion)"
+  ],
+  "success_rate": {"backend": "100% (13/13)", "frontend": "~95% — all spec items PASS except newsletter-invalid-email native-popup vs in-app toast"},
+  "test_credentials": "Admin: X-Admin-Key 'fLPK7PP-j6TDodW2D52qBSDZSDH6WKQtosr63xtrdcY' — verified working. Resend API key in backend/.env — verified working (returns email IDs).",
+  "seed_data_creation": "Pytest created ~5 TEST_-prefixed newsletter rows and ~2 TEST_-prefixed contact rows. Playwright created 2 qa.toast/qa.news rows with random suffixes. ~4 real Resend emails delivered to mudooplayer.feedback@gmail.com during this session (well within the 2-3-per-session guidance — note: includes both the targeted log-assertion test and the live UI flows). Recommend NOT re-running the full suite repeatedly without need.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Resend integration is live and verified end-to-end. Real emails ARE sent on every successful /api/contact or /api/newsletter/subscribe (new email) call — keep test sends to a minimum. Backend log path for Resend assertions: /var/log/supervisor/backend.err.log (grep 'Resend OK'). All frontend API calls are relative; if you need to point at a different backend, the Kubernetes ingress rewrites /api/* to FastAPI in preview, and Vercel serverless functions in /app/frontend/api/*.js handle them in production (not runnable in preview). The only outstanding spec deviation is newsletter form missing noValidate — see action_items.",
+  "rca_of_the_issue": "Newsletter invalid-email toast deviation RCA: <form data-testid='newsletter-form'> in Footer.jsx lacks the `noValidate` attribute that the sibling contact form has. The HTML5 input[type=email] required attribute triggers the browser's native validation UI on submit, which preventDefault()s the form submission and short-circuits the React submitNewsletter handler that would otherwise call toast.error(t('newsletter.invalid')). Mitigation: add `noValidate` to the newsletter <form> opening tag (1-line change, mirrors the contact form pattern already in the same file)."
+}

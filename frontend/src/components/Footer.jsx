@@ -7,7 +7,10 @@ import { useI18n } from "../i18n/LanguageContext";
 import { toast } from "sonner";
 
 const LOGO = "https://customer-assets.emergentagent.com/job_7a13c917-e4f1-451b-aedf-539ab9989b20/artifacts/8b1o08ol_logo.png";
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+// Relative URLs so the form works on:
+//   - Emergent preview/dev   → Kubernetes ingress routes /api/* to FastAPI
+//   - Vercel production     → /api/* routes to serverless functions (Resend)
+const API = "/api";
 const CONTACT_EMAIL = "mudooplayer.feedback@gmail.com";
 const INSTAGRAM_URL = "https://www.instagram.com/mudooapp";
 const WHATSAPP_URL = "https://chat.whatsapp.com/IdYkjCxklq3LoFOREbsl5W";
@@ -22,6 +25,16 @@ const Footer = () => {
   // contact form
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [sending, setSending] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  const validateContact = () => {
+    const errs = {};
+    if (form.name.trim().length < 2) errs.name = t("contact.err_name");
+    if (!isEmail(form.email.trim())) errs.email = t("contact.err_email");
+    if (form.message.trim().length < 5) errs.message = t("contact.err_message");
+    setFieldErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
 
   const submitNewsletter = async (e) => {
     e.preventDefault();
@@ -42,8 +55,10 @@ const Footer = () => {
       }
       setEmail("");
     } catch (err) {
-      console.error(err);
-      toast.error(t("newsletter.error"));
+      console.error("[newsletter]", err?.response?.data || err);
+      const code = err?.response?.data?.error;
+      if (code === "invalid_email") toast.error(t("newsletter.invalid"));
+      else toast.error(t("newsletter.error"));
     } finally {
       setSubmitting(false);
     }
@@ -51,7 +66,7 @@ const Footer = () => {
 
   const submitContact = async (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !isEmail(form.email) || !form.message.trim()) {
+    if (!validateContact()) {
       toast.error(t("contact.error"));
       return;
     }
@@ -65,9 +80,14 @@ const Footer = () => {
       });
       toast.success(t("contact.success"));
       setForm({ name: "", email: "", message: "" });
+      setFieldErrors({});
     } catch (err) {
-      console.error(err);
-      toast.error(t("contact.error"));
+      console.error("[contact]", err?.response?.data || err);
+      const code = err?.response?.data?.error;
+      if (code === "invalid_fields") toast.error(t("contact.error"));
+      else if (code === "email_service_unavailable") toast.error(t("contact.svc_unavailable"));
+      else if (code === "send_failed") toast.error(t("contact.send_failed"));
+      else toast.error(t("contact.unknown_error"));
     } finally {
       setSending(false);
     }
@@ -168,38 +188,84 @@ const Footer = () => {
 
           <form
             onSubmit={submitContact}
+            noValidate
             className="mt-6 space-y-3"
             data-testid="contact-form"
           >
             <div className="grid sm:grid-cols-2 gap-3">
-              <input
-                type="text"
-                required
-                value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder={t("contact.name_ph")}
-                data-testid="contact-name-input"
-                className="px-4 py-3 rounded-xl bg-black/30 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-teal-400/60 transition-all"
-              />
-              <input
-                type="email"
-                required
-                value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                placeholder={t("contact.email_ph")}
-                data-testid="contact-email-input"
-                className="px-4 py-3 rounded-xl bg-black/30 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-teal-400/60 transition-all"
-              />
+              <div className="flex flex-col">
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={(e) => {
+                    setForm((f) => ({ ...f, name: e.target.value }));
+                    if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: undefined }));
+                  }}
+                  placeholder={t("contact.name_ph")}
+                  data-testid="contact-name-input"
+                  aria-invalid={!!fieldErrors.name}
+                  className={`px-4 py-3 rounded-xl bg-black/30 border text-white placeholder-slate-500 focus:outline-none transition-all ${
+                    fieldErrors.name
+                      ? "border-red-400/60 focus:border-red-400"
+                      : "border-white/10 focus:border-teal-400/60"
+                  }`}
+                />
+                {fieldErrors.name && (
+                  <span data-testid="contact-name-err" className="mt-1 text-xs text-red-400">
+                    {fieldErrors.name}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-col">
+                <input
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={(e) => {
+                    setForm((f) => ({ ...f, email: e.target.value }));
+                    if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
+                  }}
+                  placeholder={t("contact.email_ph")}
+                  data-testid="contact-email-input"
+                  aria-invalid={!!fieldErrors.email}
+                  className={`px-4 py-3 rounded-xl bg-black/30 border text-white placeholder-slate-500 focus:outline-none transition-all ${
+                    fieldErrors.email
+                      ? "border-red-400/60 focus:border-red-400"
+                      : "border-white/10 focus:border-teal-400/60"
+                  }`}
+                />
+                {fieldErrors.email && (
+                  <span data-testid="contact-email-err" className="mt-1 text-xs text-red-400">
+                    {fieldErrors.email}
+                  </span>
+                )}
+              </div>
             </div>
-            <textarea
-              required
-              rows={4}
-              value={form.message}
-              onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-              placeholder={t("contact.message_ph")}
-              data-testid="contact-message-input"
-              className="w-full px-4 py-3 rounded-xl bg-black/30 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-teal-400/60 transition-all resize-none"
-            />
+            <div className="flex flex-col">
+              <textarea
+                required
+                rows={4}
+                value={form.message}
+                onChange={(e) => {
+                  setForm((f) => ({ ...f, message: e.target.value }));
+                  if (fieldErrors.message) setFieldErrors((p) => ({ ...p, message: undefined }));
+                }}
+                placeholder={t("contact.message_ph")}
+                data-testid="contact-message-input"
+                aria-invalid={!!fieldErrors.message}
+                className={`w-full px-4 py-3 rounded-xl bg-black/30 border text-white placeholder-slate-500 focus:outline-none transition-all resize-none ${
+                  fieldErrors.message
+                    ? "border-red-400/60 focus:border-red-400"
+                    : "border-white/10 focus:border-teal-400/60"
+                }`}
+              />
+              {fieldErrors.message && (
+                <span data-testid="contact-message-err" className="mt-1 text-xs text-red-400">
+                  {fieldErrors.message}
+                </span>
+              )}
+            </div>
             <button
               type="submit"
               disabled={sending}
