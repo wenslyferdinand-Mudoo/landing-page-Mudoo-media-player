@@ -145,6 +145,7 @@ const Footer = () => {
           </p>
           <form
             onSubmit={submitNewsletter}
+            noValidate
             className="mt-6 flex flex-col sm:flex-row gap-3"
             data-testid="newsletter-form"
           >
