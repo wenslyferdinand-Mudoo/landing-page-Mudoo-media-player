@@ -102,6 +102,75 @@ class TestContact:
             assert "name" in data[0]
 
 
+# ---------- Resend Integration (new in iteration 4) ----------
+class TestResendIntegration:
+    """Validate Resend email side-effects via backend logs.
+    NOTE: Limit to 1-2 sends per session to avoid spamming the real inbox."""
+
+    LOG_PATH = "/var/log/supervisor/backend.err.log"
+
+    def _read_recent_logs(self, lines: int = 400) -> str:
+        try:
+            with open(self.LOG_PATH, "r", errors="ignore") as fh:
+                return "".join(fh.readlines()[-lines:])
+        except FileNotFoundError:
+            return ""
+
+    def test_contact_invalid_email_422(self, client):
+        r = client.post(
+            f"{BASE_URL}/api/contact",
+            json={"name": "T", "email": "not-an-email", "message": "hello world", "locale": "fr"},
+            timeout=10,
+        )
+        assert r.status_code == 422, r.text
+
+    def test_newsletter_invalid_email_422(self, client):
+        r = client.post(
+            f"{BASE_URL}/api/newsletter/subscribe",
+            json={"email": "bogus", "locale": "fr"},
+            timeout=10,
+        )
+        assert r.status_code == 422
+
+    def test_newsletter_duplicate_returns_already_subscribed(self, client):
+        email = f"TEST_dup_{uuid.uuid4().hex[:8]}@example.com"
+        r1 = client.post(
+            f"{BASE_URL}/api/newsletter/subscribe",
+            json={"email": email, "locale": "fr"},
+            timeout=10,
+        )
+        assert r1.status_code == 200
+        assert r1.json().get("message") == "subscribed"
+        r2 = client.post(
+            f"{BASE_URL}/api/newsletter/subscribe",
+            json={"email": email, "locale": "fr"},
+            timeout=10,
+        )
+        assert r2.status_code == 200
+        assert r2.json().get("message") == "already_subscribed"
+
+    def test_contact_triggers_resend_log(self, client):
+        import time as _t
+        payload = {
+            "name": "TEST Resend",
+            "email": f"TEST_resend_{uuid.uuid4().hex[:8]}@example.com",
+            "message": "Iteration4 resend smoke test — please ignore.",
+            "locale": "fr",
+        }
+        r = client.post(f"{BASE_URL}/api/contact", json=payload, timeout=15)
+        assert r.status_code == 200
+        # Give the background asyncio task time to call Resend
+        _t.sleep(6)
+        logs = self._read_recent_logs(800)
+        # Either Resend OK or Resend FAILED line should be emitted for the notify address
+        assert "mudooplayer.feedback@gmail.com" in logs, (
+            "No Resend log line referencing the notify address was found in backend logs"
+        )
+        assert ("Resend OK" in logs) or ("Resend FAILED" in logs), (
+            "Backend logs do not show any Resend OK/FAILED entry — the send_email task may not be firing"
+        )
+
+
 # ---------- Release ----------
 class TestRelease:
     def test_release_public(self, client):

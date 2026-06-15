@@ -6,6 +6,7 @@ import os
 import asyncio
 import logging
 import time
+import resend
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
@@ -75,6 +76,47 @@ def require_admin(x_admin_key: Optional[str] = Header(default=None)):
     return True
 
 
+# ===== Email (Resend) =====
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY")
+SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "onboarding@resend.dev")
+NOTIFY_EMAIL = os.environ.get("NOTIFY_EMAIL", "mudooplayer.feedback@gmail.com")
+
+if RESEND_API_KEY:
+    resend.api_key = RESEND_API_KEY
+
+
+def _esc(value: str) -> str:
+    """Escape HTML special chars before injecting user content into an email body."""
+    return (
+        str(value)
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+        .replace("'", "&#39;")
+    )
+
+
+async def send_email(to: str, subject: str, html: str, reply_to: Optional[str] = None) -> Optional[str]:
+    """Send a transactional email via Resend. Returns the email id on success, None on failure.
+    Non-blocking via asyncio.to_thread. Never raises — logs and returns None so the calling
+    endpoint can still acknowledge form submissions even if email delivery fails."""
+    if not RESEND_API_KEY:
+        logger.warning("RESEND_API_KEY not configured — skipping email send")
+        return None
+    params = {"from": SENDER_EMAIL, "to": [to], "subject": subject, "html": html}
+    if reply_to:
+        params["reply_to"] = [reply_to]
+    try:
+        result = await asyncio.to_thread(resend.Emails.send, params)
+        email_id = result.get("id") if isinstance(result, dict) else None
+        logger.info(f"Resend OK → {to} (id={email_id})")
+        return email_id
+    except Exception as exc:
+        logger.error(f"Resend FAILED → {to}: {exc}")
+        return None
+
+
 # ===== Routes =====
 @api_router.get("/")
 async def root():
@@ -100,6 +142,23 @@ async def newsletter_subscribe(payload: NewsletterSubscribe):
     record = NewsletterRecord(email=payload.email, locale=payload.locale or "fr")
     doc = record.model_dump()
     await db.newsletter.insert_one(doc)
+
+    # Notify admin (non-blocking, never raises)
+    asyncio.create_task(send_email(
+        to=NOTIFY_EMAIL,
+        subject=f"[Mudoo Newsletter] Nouveau subscriber — {payload.email}",
+        html=(
+            f"<div style='font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;padding:24px;background:#0a0a0e;color:#e2e8f0;border-radius:16px'>"
+            f"<h2 style='margin:0 0 12px;color:#5EEAD4'>Nouveau subscriber Mudoo</h2>"
+            f"<table style='width:100%;border-collapse:collapse;margin-top:12px'>"
+            f"<tr><td style='padding:8px 0;color:#94a3b8'>Email</td><td style='color:#fff'>{_esc(payload.email)}</td></tr>"
+            f"<tr><td style='padding:8px 0;color:#94a3b8'>Locale</td><td style='color:#fff'>{_esc(payload.locale or 'fr')}</td></tr>"
+            f"<tr><td style='padding:8px 0;color:#94a3b8'>Date</td><td style='color:#fff'>{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}</td></tr>"
+            f"</table>"
+            f"</div>"
+        ),
+    ))
+
     return {"success": True, "message": "subscribed", "email": payload.email, "id": record.id}
 
 
@@ -119,6 +178,32 @@ async def contact_create(payload: ContactCreate):
     )
     doc = record.model_dump()
     await db.contact_messages.insert_one(doc)
+
+    # Send notification email to admin — runs in background, never blocks the response
+    asyncio.create_task(send_email(
+        to=NOTIFY_EMAIL,
+        reply_to=record.email,
+        subject=f"[Mudoo Contact] {record.name} — {record.locale.upper()}",
+        html=(
+            f"<div style='font-family:Inter,Arial,sans-serif;max-width:600px;margin:auto;padding:28px;background:#0a0a0e;color:#e2e8f0;border-radius:16px;border:1px solid rgba(255,255,255,0.08)'>"
+            f"<h2 style='margin:0 0 18px;background:linear-gradient(90deg,#5EEAD4,#A78BFA);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px'>Nouveau message Mudoo</h2>"
+            f"<table style='width:100%;border-collapse:collapse'>"
+            f"<tr><td style='padding:8px 0;color:#94a3b8;width:90px'>De</td><td style='color:#fff;font-weight:600'>{_esc(record.name)}</td></tr>"
+            f"<tr><td style='padding:8px 0;color:#94a3b8'>Email</td><td><a href='mailto:{_esc(record.email)}' style='color:#5EEAD4;text-decoration:none'>{_esc(record.email)}</a></td></tr>"
+            f"<tr><td style='padding:8px 0;color:#94a3b8'>Locale</td><td style='color:#fff'>{_esc(record.locale)}</td></tr>"
+            f"<tr><td style='padding:8px 0;color:#94a3b8'>Date</td><td style='color:#fff'>{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}</td></tr>"
+            f"</table>"
+            f"<div style='margin-top:20px;padding:18px;background:rgba(255,255,255,0.03);border-left:3px solid #5EEAD4;border-radius:8px'>"
+            f"<div style='color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:0.2em;margin-bottom:10px'>Message</div>"
+            f"<div style='color:#f1f5f9;white-space:pre-wrap;line-height:1.6'>{_esc(record.message)}</div>"
+            f"</div>"
+            f"<p style='margin-top:24px;color:#64748b;font-size:12px;text-align:center'>"
+            f"Répondez directement à cet email — le visiteur recevra votre réponse à <strong style='color:#94a3b8'>{_esc(record.email)}</strong>"
+            f"</p>"
+            f"</div>"
+        ),
+    ))
+
     return {"success": True, "id": record.id, "message": "received"}
 
 

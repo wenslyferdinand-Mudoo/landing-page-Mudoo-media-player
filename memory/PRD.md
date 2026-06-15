@@ -57,20 +57,24 @@ Build a premium, high-conversion, global-grade landing page for **Mudoo** — an
 - ✅ Default locale forced to FR (primary language) for first-time visitors
 - ✅ Mobile language switcher auto-closes drawer on selection
 
-## What's Been Implemented (Feb 14, 2026)
-- ✅ **Meet the Founder rebuild (ultra-premium)**: single ambient blob (perf), 6 desktop-only particles (`hidden md:block`), GPU-light animations
-- ✅ **"What I'm building" credibility block**: 3 project cards (Mudoo, B.Blio Tech, Impact Digital 9) with iconified glow chips
-- ✅ Founder CTA → **WhatsApp Beta Testers** group (`https://chat.whatsapp.com/IdYkjCxklq3LoFOREbsl5W`)
-- ✅ Founder social row: Instagram `@mudooapp` + WhatsApp Beta pill buttons
-- ✅ **Routes dédiées** `/about`, `/privacy`, `/terms` (LegalShell + AboutPage + PrivacyPage + TermsPage), back-to-home link, full 4-language translations
-- ✅ Footer: real Instagram + WhatsApp + Email social icons; legal links navigate via react-router to /about /privacy /terms (Link with data-testid)
-- ✅ **Backend admin auth**: ADMIN_API_KEY in `/app/backend/.env`, `X-Admin-Key` header guard via `Depends(require_admin)` on `/api/newsletter/subscribers` + `/api/contact/messages`
-- ✅ Backend pytest suite `/app/backend/tests/test_mudoo_api.py` (9/9 passing)
+## What's Been Implemented (Feb 15, 2026 — Resend integration)
+- ✅ **Resend transactional email** fully wired end-to-end (real emails delivered to `mudooplayer.feedback@gmail.com`)
+- ✅ **Vercel Serverless Functions** at `/app/frontend/api/contact.js`, `/app/frontend/api/newsletter/subscribe.js`, `/app/frontend/api/release.js` — production-ready Node runtime with Resend SDK, CORS headers, server-side validation, error codes
+- ✅ **FastAPI backend** also emails via Resend (`send_email()` helper using `asyncio.to_thread` non-blocking, `asyncio.create_task` background dispatch) — works for dev/preview
+- ✅ **Field-level validation** (name min 2 / email regex / message min 5) with inline red borders + branded error text in 4 languages
+- ✅ **Error code mapping**: backend returns `invalid_fields` / `email_service_unavailable` / `send_failed` → frontend toasts localized per error
+- ✅ **Relative `/api/*` URLs everywhere** — REACT_APP_BACKEND_URL dependency removed from Footer.jsx → app is now truly portable Vercel/Emergent/any host
+- ✅ `noValidate` on both contact + newsletter forms to disable native HTML5 popups in favor of custom branded errors
+- ✅ Auto-clear field error when user starts typing
+- ✅ HTML email template: branded Mudoo gradient header + Reply-To set to visitor's email (one-click reply from Gmail)
+- ✅ Newsletter dedup: 2nd submission returns `already_subscribed` without re-sending email
+- ✅ `.env.example` documenting Vercel env vars to set
 
 ## Verified Tests
-- iteration_1 — Backend: 10/10 pytest passing (100%), Frontend: 95%
-- iteration_2 (Feb 2026) — Frontend 100% functional: About/FAQ/LatestRelease/i18n FR-EN-HT-ES/mobile 390x844 all PASS
-- iteration_3 (Feb 14 2026) — Backend 100% (9/9 incl. admin auth), Frontend ~92% then 100% after Footer.linkCols fix (legal links now navigate)
+- iteration_1 — Backend: 10/10 pytest (100%), Frontend: 95%
+- iteration_2 (Feb 2026) — Frontend 100%
+- iteration_3 (Feb 14 2026) — Backend 100% (9/9 incl admin auth), Frontend 100% after Footer.linkCols fix
+- iteration_4 (Feb 15 2026) — Backend 100% (13/13 incl Resend), Frontend 95→100% after newsletter `noValidate` fix
 
 ## Backlog
 ### P1 (next sprint)
