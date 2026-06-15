@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Headphones, BookOpen, Palette, Instagram, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Headphones, BookOpen, Palette, Film, Instagram, MessageCircle } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 
 const WHATSAPP_URL = "https://chat.whatsapp.com/IdYkjCxklq3LoFOREbsl5W";
@@ -107,6 +107,13 @@ const PROJECTS = [
     color: "#F472B6",
     glow: "rgba(244,114,182,0.25)",
     descKey: "founder.building_3",
+  },
+  {
+    icon: Film,
+    name: "Collect Story",
+    color: "#FBBF24",
+    glow: "rgba(251,191,36,0.25)",
+    descKey: "founder.building_4",
   },
 ];
 
@@ -273,7 +280,7 @@ const MeetTheFounder = () => {
                     </span>
                   </div>
 
-                  <ul className="grid sm:grid-cols-3 gap-3">
+                  <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     {PROJECTS.map((p) => {
                       const Icon = p.icon;
                       return (

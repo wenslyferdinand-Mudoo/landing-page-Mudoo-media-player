@@ -293,18 +293,25 @@ const LatestRelease = () => {
                     data-testid="release-changelog"
                     className="mt-6 space-y-3"
                   >
-                    {data.changelog.map((item, i) => (
-                      <motion.li
-                        key={i}
-                        initial={{ opacity: 0, x: -8 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: i * 0.05 }}
-                        className="flex items-start gap-3 text-slate-200 text-sm md:text-base"
-                      >
-                        <CheckCircle2 className="w-4 h-4 mt-1 flex-shrink-0 text-teal-300" />
-                        <span className="leading-relaxed">{item}</span>
-                      </motion.li>
-                    ))}
+                    {data.changelog.map((item, i) => {
+                      // Strip leading emoji + whitespace (e.g. "🎧 Refined…" → "Refined…")
+                      const clean = String(item).replace(
+                        /^[\p{Extended_Pictographic}\u2600-\u27BF\uFE0F\u200D]+\s*/u,
+                        ""
+                      );
+                      return (
+                        <motion.li
+                          key={i}
+                          initial={{ opacity: 0, x: -8 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: i * 0.05 }}
+                          className="flex items-start gap-3 text-slate-200 text-sm md:text-base"
+                        >
+                          <CheckCircle2 className="w-4 h-4 mt-1 flex-shrink-0 text-teal-300" />
+                          <span className="leading-relaxed">{clean}</span>
+                        </motion.li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>
