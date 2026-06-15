@@ -90,29 +90,29 @@ const PROJECTS = [
   {
     icon: Headphones,
     name: "Mudoo",
-    color: "#5EEAD4",
-    glow: "rgba(94,234,212,0.25)",
+    color: "#22D3EE",
+    rgb: "34, 211, 238",
     descKey: "founder.building_1",
   },
   {
     icon: BookOpen,
     name: "B.Blio Tech",
-    color: "#A78BFA",
-    glow: "rgba(167,139,250,0.25)",
+    color: "#FACC15",
+    rgb: "250, 204, 21",
     descKey: "founder.building_2",
   },
   {
     icon: Palette,
     name: "Impact Digital 9",
-    color: "#F472B6",
-    glow: "rgba(244,114,182,0.25)",
+    color: "#A78BFA",
+    rgb: "167, 139, 250",
     descKey: "founder.building_3",
   },
   {
     icon: Film,
     name: "Collect Story",
-    color: "#FBBF24",
-    glow: "rgba(251,191,36,0.25)",
+    color: "#EF4444",
+    rgb: "239, 68, 68",
     descKey: "founder.building_4",
   },
 ];
@@ -290,14 +290,31 @@ const MeetTheFounder = () => {
                           className="relative rounded-xl p-3.5 bg-white/[0.03] border border-white/8 hover:border-white/15 transition-colors text-left"
                         >
                           <div className="flex items-center gap-2.5 mb-1.5">
+                            {/* Ultra-futuristic glass icon — unique color per project */}
                             <span
-                              className="w-7 h-7 rounded-lg inline-flex items-center justify-center"
+                              aria-hidden
+                              className="relative flex-shrink-0 w-9 h-9 rounded-lg flex items-center justify-center overflow-hidden"
                               style={{
-                                background: p.glow,
-                                boxShadow: `0 0 0 1px ${p.color}30`,
+                                background: `linear-gradient(135deg, rgba(${p.rgb}, 0.20) 0%, rgba(${p.rgb}, 0.07) 50%, rgba(255,255,255,0.02) 100%)`,
+                                border: `1px solid rgba(${p.rgb}, 0.28)`,
+                                boxShadow: `inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px rgba(255,255,255,0.02), 0 8px 22px -12px rgba(${p.rgb}, 0.45)`,
+                                backdropFilter: "blur(14px)",
+                                WebkitBackdropFilter: "blur(14px)",
                               }}
                             >
-                              <Icon className="w-3.5 h-3.5" style={{ color: p.color }} />
+                              <span
+                                aria-hidden
+                                className="absolute inset-0 pointer-events-none"
+                                style={{
+                                  background:
+                                    "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.14) 0%, transparent 60%)",
+                                }}
+                              />
+                              <Icon
+                                className="relative w-4 h-4"
+                                style={{ color: p.color }}
+                                strokeWidth={1.85}
+                              />
                             </span>
                             <span className="font-display text-sm font-semibold text-white tracking-tight">
                               {p.name}
