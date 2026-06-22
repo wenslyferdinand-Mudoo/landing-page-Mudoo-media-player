@@ -1,17 +1,21 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Download, Smartphone } from "lucide-react";
+import { Download, Smartphone, Loader2 } from "lucide-react";
 import { useI18n } from "../i18n/LanguageContext";
 import { toast } from "sonner";
+import { useRelease } from "../hooks/useRelease";
 
 const DownloadSection = () => {
   const { t } = useI18n();
   const [hovered, setHovered] = useState(null);
+  const { data, status } = useRelease();
 
-  const handleClick = (target) => {
-    toast(t("download.coming"), {
-      description: target === "apk" ? "APK · " + t("download.requirements") : "Google Play Store",
-    });
+  const apkUrl = data?.download_url || null;
+  const apkVersion = data?.version ? `v${data.version}` : null;
+  const apkReady = !!apkUrl;
+
+  const handlePlayClick = () => {
+    toast(t("download.coming"), { description: "Google Play Store" });
   };
 
   return (
@@ -62,30 +66,63 @@ const DownloadSection = () => {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4"
         >
-          {/* APK */}
-          <button
-            data-testid="download-apk-btn"
-            onClick={() => handleClick("apk")}
-            onMouseEnter={() => setHovered("apk")}
-            onMouseLeave={() => setHovered(null)}
-            className="group relative inline-flex items-center gap-3 rounded-2xl px-7 py-4 bg-white text-black font-semibold transition-all hover:bg-slate-100 shadow-[0_0_60px_-15px_rgba(255,255,255,0.6)] hover:shadow-[0_0_80px_-10px_rgba(167,139,250,0.9)]"
-          >
-            <Download className="w-5 h-5" />
-            <div className="text-left">
-              <div className="text-[10px] uppercase tracking-[0.25em] text-black/60">Direct</div>
-              <div className="text-sm md:text-base font-display font-semibold">{t("download.apk")}</div>
-            </div>
-            {hovered === "apk" && (
-              <span className="absolute -top-9 left-1/2 -translate-x-1/2 glass-strong text-xs text-white px-3 py-1.5 rounded-lg whitespace-nowrap">
-                {t("download.coming")} ✦
-              </span>
-            )}
-          </button>
+          {/* APK — live download from GitHub Release */}
+          {apkReady ? (
+            <a
+              href={apkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="download-apk-btn"
+              onMouseEnter={() => setHovered("apk")}
+              onMouseLeave={() => setHovered(null)}
+              className="group relative inline-flex items-center gap-3 rounded-2xl px-7 py-4 bg-white text-black font-semibold transition-all hover:bg-slate-100 shadow-[0_0_60px_-15px_rgba(255,255,255,0.6)] hover:shadow-[0_0_80px_-10px_rgba(167,139,250,0.9)]"
+            >
+              <Download className="w-5 h-5 transition-transform group-hover:-translate-y-0.5" />
+              <div className="text-left">
+                <div className="text-[10px] uppercase tracking-[0.25em] text-black/60">
+                  {apkVersion ? `${apkVersion} · GitHub` : "GitHub"}
+                </div>
+                <div className="text-sm md:text-base font-display font-semibold">
+                  {t("download.apk")}
+                </div>
+              </div>
+              {hovered === "apk" && (
+                <span className="absolute -top-9 left-1/2 -translate-x-1/2 glass-strong text-xs text-white px-3 py-1.5 rounded-lg whitespace-nowrap">
+                  {apkVersion} ✦
+                </span>
+              )}
+            </a>
+          ) : (
+            <button
+              data-testid="download-apk-btn"
+              disabled={status === "loading"}
+              onMouseEnter={() => setHovered("apk")}
+              onMouseLeave={() => setHovered(null)}
+              className="group relative inline-flex items-center gap-3 rounded-2xl px-7 py-4 bg-white/80 text-black/60 font-semibold cursor-not-allowed"
+            >
+              {status === "loading" ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <Download className="w-5 h-5" />
+              )}
+              <div className="text-left">
+                <div className="text-[10px] uppercase tracking-[0.25em] text-black/40">Direct</div>
+                <div className="text-sm md:text-base font-display font-semibold">
+                  {t("download.apk")}
+                </div>
+              </div>
+              {hovered === "apk" && status !== "loading" && (
+                <span className="absolute -top-9 left-1/2 -translate-x-1/2 glass-strong text-xs text-white px-3 py-1.5 rounded-lg whitespace-nowrap">
+                  {t("download.coming")} ✦
+                </span>
+              )}
+            </button>
+          )}
 
-          {/* Google Play */}
+          {/* Google Play — coming soon */}
           <button
             data-testid="download-play-btn"
-            onClick={() => handleClick("play")}
+            onClick={handlePlayClick}
             onMouseEnter={() => setHovered("play")}
             onMouseLeave={() => setHovered(null)}
             className="group relative inline-flex items-center gap-3 rounded-2xl px-7 py-4 glass-strong text-white font-medium border border-white/20 hover:border-white/40 transition-all"

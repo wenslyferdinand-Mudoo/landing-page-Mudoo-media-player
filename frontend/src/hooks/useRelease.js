@@ -3,12 +3,41 @@ import { useCallback, useEffect, useState } from "react";
 const VERSION_URL =
   process.env.REACT_APP_VERSION_JSON_URL || "/mudoo-version.json";
 const FALLBACK_URL = `${process.env.REACT_APP_BACKEND_URL || ""}/api/release`;
+const GITHUB_API_URL =
+  "https://api.github.com/repos/wenslyferdinand-Mudoo/Mudoo/releases/latest";
 const POLL_INTERVAL_MS = 60_000;
 
 /**
- * Shared release hook — fetches the Mudoo version JSON from Firebase Hosting
- * with an automatic backend-proxy fallback so the UI never blocks on CORS or
- * upstream failures.
+ * Converts a GitHub releases/latest API response into the app's version JSON
+ * shape: { version, title, download_url, released_at, changelog }.
+ */
+const normalizeGitHub = (gh) => {
+  const tag = gh.tag_name || "";
+  const version = tag.startsWith("v") ? tag.slice(1) : tag;
+  const apkAsset = (gh.assets || []).find(
+    (a) => typeof a.name === "string" && a.name.endsWith(".apk")
+  );
+  const changelog = (gh.body || "")
+    .split("\n")
+    .map((l) => l.replace(/^[-*]\s*/, "").trim())
+    .filter(Boolean)
+    .slice(0, 8);
+  return {
+    version,
+    title: gh.name || `Mudoo ${tag}`,
+    download_url: apkAsset?.browser_download_url || null,
+    released_at: gh.published_at || null,
+    changelog: changelog.length ? changelog : ["See GitHub Release notes for full changelog"],
+  };
+};
+
+/**
+ * Shared release hook — fetches the Mudoo version JSON.
+ *
+ * Fallback chain (in order):
+ *   1. /mudoo-version.json  (Firebase Hosting — set by CI/CD)
+ *   2. /api/release          (backend proxy)
+ *   3. GitHub releases/latest API  ← always available, no auth required
  *
  * Returns: { data, status, error, lastFetched, refetch }
  *   status: "loading" | "ok" | "error"
@@ -26,18 +55,27 @@ export const useRelease = () => {
   );
 
   const fetchVersion = useCallback(async () => {
-    const sources = [VERSION_URL];
-    if (FALLBACK_URL && FALLBACK_URL !== VERSION_URL) sources.push(FALLBACK_URL);
+    const sources = [
+      { url: VERSION_URL, normalize: null },
+      ...(FALLBACK_URL && FALLBACK_URL !== VERSION_URL
+        ? [{ url: FALLBACK_URL, normalize: null }]
+        : []),
+      { url: GITHUB_API_URL, normalize: normalizeGitHub },
+    ];
 
     let lastErr = null;
-    for (const url of sources) {
+    for (const { url, normalize } of sources) {
       try {
-        const res = await fetch(
-          `${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`,
-          { cache: "no-store", headers: { Accept: "application/json" } }
-        );
+        const fetchUrl = normalize
+          ? url
+          : `${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`;
+        const res = await fetch(fetchUrl, {
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
+        const raw = await res.json();
+        const json = normalize ? normalize(raw) : raw;
         if (!json || typeof json.version !== "string") {
           throw new Error("Invalid JSON shape");
         }
