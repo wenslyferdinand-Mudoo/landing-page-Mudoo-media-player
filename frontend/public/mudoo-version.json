@@ -1,13 +1,9 @@
 {
-  "version": "1.0.3",
-  "title": "Mudoo Update",
+  "version": "1.0.4",
+  "title": "Mudoo 1.0.4",
   "changelog": [
-    " Refined Now Playing visualizer with smoother waveform animations",
-    " Smart genre detection now supports Compas, Kompa and Zouk variants",
-    " 40% faster library scan on devices with 1000+ tracks",
-    " Fixed background playback drop on Android 12+",
-    " Added full Kreyòl Ayisyen translation"
+    "Latest published Android build: 1.0.4"
   ],
-  "download_url": "https://github.com/wenslyferdinand-Mudoo/Mudoo/releases/download/v1.0.3/mudoo-1.0.3.apk",
-  "released_at": "2026-02-14T18:30:00Z"
+  "download_url": "https://github.com/wenslyferdinand-Mudoo/Mudoo/releases/download/v1.0.3/mudoo-1.0.4.apk",
+  "released_at": "2026-06-22T19:27:36Z"
 }
