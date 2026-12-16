@@ -674,7 +674,7 @@ export const translations = {
       headline_1: "Sistèm odyo entèlijan.",
       headline_2: "Offline. Sekirize.",
       subheadline:
-        "Mudoo se yon jwè mizik lokal ki fèt pou mache san entènèt. Fonksyon analiz IA yo eksperimantal epi yo toujou ap pase nan tès.",
+        "Mudoo se yon lektè mizik lokal ki fèt pou mache san entènèt. Fonksyon analiz IA yo eksperimantal epi yo toujou ap pase nan tès ki poko fin valide.",
       cta_primary: "Telechaje APK stab la",
       cta_primary_badge: "Vèsyon rekòmande",
       cta_secondary: "Wè dènye vèsyon",
