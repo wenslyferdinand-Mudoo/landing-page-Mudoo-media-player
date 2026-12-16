@@ -807,7 +807,7 @@ export const translations = {
       f1_desc: "MP3, FLAC, WAV, AAC, OGG. Mudoo li tout bagay.",
       f2_title: "Egalizè pwisan",
       f2_desc: "Bass Boost, Reverb ak preset son imèsif.",
-      f3_title: "Estatistik koute",
+      f3_title: "Estatistik sa’w koute",
       f3_desc: "Mizik ou pi koute, tan total, kontinyite ou.",
       f4_title: "Favori ak playlists",
       f4_desc: "Sove mizik ou pi renmen epi kreye pwòp playlists ou.",
