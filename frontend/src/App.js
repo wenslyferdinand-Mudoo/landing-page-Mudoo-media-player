@@ -1,5 +1,6 @@
 import React from "react";
 import { MotionConfig } from "framer-motion";
+import AnalyticsConsent from "./components/AnalyticsConsent";
 import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
@@ -34,6 +35,7 @@ function App() {
             },
           }}
         />
+        <AnalyticsConsent />
         </div>
       </LanguageProvider>
     </MotionConfig>
