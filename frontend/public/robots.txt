@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://landing-page-mudoo-media-player.vercel.app/sitemap.xml

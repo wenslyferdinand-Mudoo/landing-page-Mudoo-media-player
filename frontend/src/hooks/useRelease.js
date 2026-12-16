@@ -11,33 +11,47 @@ const POLL_INTERVAL_MS = 60_000;
  * Converts a GitHub releases/latest API response into the app's version JSON
  * shape: { version, title, download_url, released_at, changelog }.
  */
-const normalizeGitHub = (gh) => {
+export const normalizeGitHub = (gh = {}) => {
   const tag = gh.tag_name || "";
-  const version = tag.startsWith("v") ? tag.slice(1) : tag;
-  const apkAsset = (gh.assets || []).find(
-    (a) => typeof a.name === "string" && a.name.endsWith(".apk")
-  );
+  const tagVersion = tag.startsWith("v") ? tag.slice(1) : tag;
+  const apkAssets = (gh.assets || [])
+    .filter((asset) => typeof asset.name === "string" && /\.apk$/i.test(asset.name))
+    .sort((a, b) => {
+      const versionA = a.name.match(/(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.apk$/i)?.[1];
+      const versionB = b.name.match(/(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.apk$/i)?.[1];
+      if (versionA && versionB && versionA !== versionB) {
+        return versionB.localeCompare(versionA, undefined, { numeric: true, sensitivity: "base" });
+      }
+      if (versionA && !versionB) return -1;
+      if (!versionA && versionB) return 1;
+      return (Date.parse(b.updated_at || b.created_at || "") || 0) -
+        (Date.parse(a.updated_at || a.created_at || "") || 0);
+    });
+  const apkAsset = apkAssets[0] || null;
+  const assetVersion = apkAsset?.name.match(/(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.apk$/i)?.[1];
   const changelog = (gh.body || "")
     .split("\n")
-    .map((l) => l.replace(/^[-*]\s*/, "").trim())
+    .map((line) => line.replace(/^[-*]\s*/, "").trim())
     .filter(Boolean)
     .slice(0, 8);
+
   return {
-    version,
-    title: gh.name || `Mudoo ${tag}`,
+    version: assetVersion || tagVersion,
+    title: assetVersion ? "Mudoo " + assetVersion : (gh.name || "Mudoo " + tag),
     download_url: apkAsset?.browser_download_url || null,
-    released_at: gh.published_at || null,
+    released_at: apkAsset?.updated_at || apkAsset?.created_at || gh.published_at || null,
     changelog: changelog.length ? changelog : ["See GitHub Release notes for full changelog"],
   };
 };
 
 /**
- * Shared release hook — fetches the Mudoo version JSON.
+ * Shared release hook — fetches the latest published Mudoo version metadata.
  *
- * Fallback chain (in order):
- *   1. /mudoo-version.json  (Firebase Hosting — set by CI/CD)
- *   2. /api/release          (backend proxy)
- *   3. GitHub releases/latest API  ← always available, no auth required
+ * Fallback order:
+ *   1. Explicitly configured version endpoint, when provided
+ *   2. /api/release when the app uses its built-in static metadata path
+ *   3. /mudoo-version.json as a static fallback
+ *   4. GitHub Releases API
  *
  * Returns: { data, status, error, lastFetched, refetch }
  *   status: "loading" | "ok" | "error"
@@ -55,13 +69,14 @@ export const useRelease = () => {
   );
 
   const fetchVersion = useCallback(async () => {
+    const versionUrls = VERSION_URL === "/mudoo-version.json"
+      ? [FALLBACK_URL, VERSION_URL]
+      : [VERSION_URL, FALLBACK_URL];
     const sources = [
-      { url: VERSION_URL, normalize: null },
-      ...(FALLBACK_URL && FALLBACK_URL !== VERSION_URL
-        ? [{ url: FALLBACK_URL, normalize: null }]
-        : []),
+      ...new Set(versionUrls.filter(Boolean)),
+    ].map((url) => ({ url, normalize: null })).concat([
       { url: GITHUB_API_URL, normalize: normalizeGitHub },
-    ];
+    ]);
 
     let lastErr = null;
     for (const { url, normalize } of sources) {

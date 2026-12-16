@@ -1,4 +1,6 @@
 import React from "react";
+import { MotionConfig } from "framer-motion";
+import AnalyticsConsent from "./components/AnalyticsConsent";
 import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
@@ -10,8 +12,9 @@ import TermsPage from "./pages/TermsPage";
 
 function App() {
   return (
-    <LanguageProvider>
-      <div className="App">
+    <MotionConfig reducedMotion="user">
+      <LanguageProvider>
+        <div className="App">
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Landing />} />
@@ -32,8 +35,10 @@ function App() {
             },
           }}
         />
-      </div>
-    </LanguageProvider>
+        <AnalyticsConsent />
+        </div>
+      </LanguageProvider>
+    </MotionConfig>
   );
 }
 

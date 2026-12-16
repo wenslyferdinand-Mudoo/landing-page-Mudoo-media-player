@@ -154,6 +154,9 @@ const Footer = () => {
               <input
                 type="email"
                 required
+                aria-label={t("newsletter.placeholder")}
+                autoComplete="email"
+                inputMode="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t("newsletter.placeholder")}
@@ -198,6 +201,9 @@ const Footer = () => {
                 <input
                   type="text"
                   required
+                  aria-label={t("contact.name_ph")}
+                  autoComplete="name"
+                  aria-describedby={fieldErrors.name ? "contact-name-err" : undefined}
                   value={form.name}
                   onChange={(e) => {
                     setForm((f) => ({ ...f, name: e.target.value }));
@@ -213,7 +219,7 @@ const Footer = () => {
                   }`}
                 />
                 {fieldErrors.name && (
-                  <span data-testid="contact-name-err" className="mt-1 text-xs text-red-400">
+                  <span id="contact-name-err" data-testid="contact-name-err" className="mt-1 text-xs text-red-400">
                     {fieldErrors.name}
                   </span>
                 )}
@@ -222,6 +228,10 @@ const Footer = () => {
                 <input
                   type="email"
                   required
+                  aria-label={t("contact.email_ph")}
+                  autoComplete="email"
+                  inputMode="email"
+                  aria-describedby={fieldErrors.email ? "contact-email-err" : undefined}
                   value={form.email}
                   onChange={(e) => {
                     setForm((f) => ({ ...f, email: e.target.value }));
@@ -237,7 +247,7 @@ const Footer = () => {
                   }`}
                 />
                 {fieldErrors.email && (
-                  <span data-testid="contact-email-err" className="mt-1 text-xs text-red-400">
+                  <span id="contact-email-err" data-testid="contact-email-err" className="mt-1 text-xs text-red-400">
                     {fieldErrors.email}
                   </span>
                 )}
@@ -247,6 +257,8 @@ const Footer = () => {
               <textarea
                 required
                 rows={4}
+                aria-label={t("contact.message_ph")}
+                aria-describedby={fieldErrors.message ? "contact-message-err" : undefined}
                 value={form.message}
                 onChange={(e) => {
                   setForm((f) => ({ ...f, message: e.target.value }));
@@ -262,7 +274,7 @@ const Footer = () => {
                 }`}
               />
               {fieldErrors.message && (
-                <span data-testid="contact-message-err" className="mt-1 text-xs text-red-400">
+                <span id="contact-message-err" data-testid="contact-message-err" className="mt-1 text-xs text-red-400">
                   {fieldErrors.message}
                 </span>
               )}
