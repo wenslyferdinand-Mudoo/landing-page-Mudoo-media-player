@@ -805,7 +805,7 @@ export const translations = {
       sub: "Fèt pou odyofil, optimize pou pèfòmans, panse pou kilti.",
       f1_title: "Tout fòma odyo",
       f1_desc: "MP3, FLAC, WAV, AAC, OGG. Mudoo li tout bagay.",
-      f2_title: "Egalize pwisan",
+      f2_title: "Egalizè pwisan",
       f2_desc: "Bass Boost, Reverb ak preset son imèsif.",
       f3_title: "Estatistik koute",
       f3_desc: "Mizik ou pi koute, tan total, kontinyite ou.",
