@@ -22,6 +22,8 @@ describe("normalizeGitHub", () => {
     });
 
     expect(release.version).toBe("1.0.4");
+    expect(release.title).toBe("Mudoo 1.0.4");
+    expect(release.released_at).toBe("2026-06-22T19:27:36Z");
     expect(release.download_url).toBe("https://example.com/mudoo-1.0.4.apk");
   });
 

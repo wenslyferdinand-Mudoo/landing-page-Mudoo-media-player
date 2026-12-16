@@ -37,9 +37,9 @@ export const normalizeGitHub = (gh = {}) => {
 
   return {
     version: assetVersion || tagVersion,
-    title: gh.name || "Mudoo " + tag,
+    title: assetVersion ? "Mudoo " + assetVersion : (gh.name || "Mudoo " + tag),
     download_url: apkAsset?.browser_download_url || null,
-    released_at: gh.published_at || null,
+    released_at: apkAsset?.updated_at || apkAsset?.created_at || gh.published_at || null,
     changelog: changelog.length ? changelog : ["See GitHub Release notes for full changelog"],
   };
 };

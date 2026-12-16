@@ -60,7 +60,7 @@
   },
   "scripts": {
     "start": "craco start",
-    "build": "craco build",
+    "build": "craco test --watchAll=false && craco build",
     "test": "craco test"
   },
   "engines": {
