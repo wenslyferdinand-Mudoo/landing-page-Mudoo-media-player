@@ -842,8 +842,8 @@ export const translations = {
     },
     ux: {
       overline: "Sistèm konsepsyon",
-      heading: "Trase rive nan piksèl la.",
-      sub: "Enteface fluid, animasyon swiyen, navigasyon entwitif. Mizik ou merite plis pase yon aplikasyon òdinè.",
+      heading: "Nou pran swen chak detay, jouk nan dènye piksèl la.",
+      sub: "Entèfas ki byen fèt, animasyon byen swaye, navigasyon ki fasil pou konprann. Mizik ou yo merite plis pase yon aplikasyon òdinè.",
     },
     showcase: {
       overline: "Aplikasyon an an aksyon",
