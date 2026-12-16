@@ -817,7 +817,7 @@ export const translations = {
       f6_desc: "FR, EN, Kreyòl, Español. Lòt ap vini.",
       f7_title: "Tèm & pèsonalizasyon",
       f7_desc: "Adapte enteface a selon mood ou.",
-      f8_title: "Tayme dòmi",
+      f8_title: "Tan dòmi",
       f8_desc: "Dòmi avèk mizik — aplikasyon an okipe rès la.",
       f9_title: "Eskane otomatik",
       f9_desc: "Bibliyotèk ou ajou pou kont li.",
